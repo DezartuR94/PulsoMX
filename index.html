@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prototipo académico para registrar y dar seguimiento a reportes vecinales.">
+  <title>PulsoMX | Reportes vecinales</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="brand" href="#inicio" aria-label="PulsoMX, inicio">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>PulsoMX</span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a href="#reportes">Reportes</a>
+        <a href="#nuevo-reporte">Nuevo reporte</a>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Cambiar tema">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section id="inicio" class="hero shell">
+      <div>
+        <p class="eyebrow">Proyecto académico de Ingeniería de Software</p>
+        <h1>Reportes vecinales con seguimiento sencillo</h1>
+        <p class="hero-copy">PulsoMX organiza problemas de la comunidad en un solo lugar. Esta versión funciona sin servidor y guarda la información únicamente en este navegador.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#nuevo-reporte">Crear un reporte</a>
+          <a class="button secondary" href="#reportes">Ver reportes</a>
+        </div>
+      </div>
+      <aside class="privacy-note" aria-label="Alcance de la versión">
+        <strong>Versión demostrativa</strong>
+        <p>No solicita ubicación exacta, cuenta ni datos personales. Los tres reportes iniciales son ejemplos ficticios.</p>
+      </aside>
+    </section>
+
+    <section class="stats-section shell" aria-labelledby="resumen-titulo">
+      <div class="section-heading">
+        <p class="eyebrow">Resumen local</p>
+        <h2 id="resumen-titulo">Estado de los reportes</h2>
+      </div>
+      <div class="stats-grid">
+        <article><span id="stat-total">0</span><p>Total</p></article>
+        <article><span id="stat-open">0</span><p>Pendientes</p></article>
+        <article><span id="stat-progress">0</span><p>En seguimiento</p></article>
+        <article><span id="stat-resolved">0</span><p>Resueltos</p></article>
+      </div>
+    </section>
+
+    <section id="reportes" class="reports-section">
+      <div class="shell">
+        <div class="section-heading split-heading">
+          <div>
+            <p class="eyebrow">Consulta</p>
+            <h2>Reportes de la comunidad</h2>
+          </div>
+          <button id="export-button" class="button secondary" type="button">Exportar datos</button>
+        </div>
+
+        <div class="filters" aria-label="Filtros de reportes">
+          <label>Buscar
+            <input id="search-input" type="search" maxlength="60" placeholder="Ej. luminaria o Centro">
+          </label>
+          <label>Categoría
+            <select id="category-filter">
+              <option value="all">Todas</option>
+              <option value="Alumbrado">Alumbrado</option>
+              <option value="Baches">Baches</option>
+              <option value="Limpieza">Limpieza</option>
+              <option value="Agua">Agua</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </label>
+          <label>Estado
+            <select id="status-filter">
+              <option value="all">Todos</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="En seguimiento">En seguimiento</option>
+              <option value="Resuelto">Resuelto</option>
+            </select>
+          </label>
+        </div>
+        <p id="results-count" class="results-count" aria-live="polite"></p>
+        <div id="reports-list" class="reports-grid"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <h3>No encontramos reportes</h3>
+          <p>Prueba con otros filtros o registra un reporte nuevo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="nuevo-reporte" class="form-section shell" aria-labelledby="form-title">
+      <div class="form-intro">
+        <p class="eyebrow">Registro</p>
+        <h2 id="form-title">Nuevo reporte</h2>
+        <p>Describe el problema sin incluir nombres, teléfonos, domicilios completos ni otros datos personales.</p>
+      </div>
+      <form id="report-form" novalidate>
+        <div class="field-row">
+          <label>Título del reporte
+            <input id="title" name="title" required minlength="5" maxlength="70" placeholder="Ej. Luminaria apagada">
+            <span class="field-error" data-error-for="title"></span>
+          </label>
+          <label>Categoría
+            <select id="category" name="category" required>
+              <option value="">Selecciona una opción</option>
+              <option>Alumbrado</option><option>Baches</option><option>Limpieza</option><option>Agua</option><option>Otro</option>
+            </select>
+            <span class="field-error" data-error-for="category"></span>
+          </label>
+        </div>
+        <label>Colonia o zona general
+          <input id="zone" name="zone" required minlength="2" maxlength="50" placeholder="Ej. Centro">
+          <span class="field-error" data-error-for="zone"></span>
+        </label>
+        <label>Descripción
+          <textarea id="description" name="description" required minlength="10" maxlength="350" rows="5" placeholder="Explica qué sucede y usa una referencia general del lugar."></textarea>
+          <span class="character-count"><span id="description-count">0</span>/350</span>
+          <span class="field-error" data-error-for="description"></span>
+        </label>
+        <label class="check-label">
+          <input id="privacy-check" name="privacy" type="checkbox" required>
+          Confirmo que no incluí datos personales ni una ubicación exacta.
+        </label>
+        <span class="field-error" data-error-for="privacy"></span>
+        <button class="button primary" type="submit">Guardar reporte</button>
+        <p id="form-status" class="form-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-row">
+      <p><strong>PulsoMX</strong> · Prototipo académico · Datos guardados en tu navegador</p>
+      <button id="reset-button" class="text-button" type="button">Restablecer demostración</button>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

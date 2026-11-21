@@ -1,0 +1,19 @@
+# Archivos locales de macOS
+.DS_Store
+._*
+
+# Metadatos locales del agente
+.atl/
+
+# Dependencias y archivos temporales
+node_modules/
+*.log
+*.tmp
+*.swp
+*~
+
+# Configuraciones privadas y credenciales
+.env
+.env.*
+*.pem
+*.key
