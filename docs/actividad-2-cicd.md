@@ -1,6 +1,22 @@
 # CI/CD y rendimiento de PulsoMX · Actividad 2
 
-**Validación local aprobada; REN-01 aprobado; publicación detenida para aprobación del estudiante.** No se ejecutó GitHub Actions, no se hizo commit/push y no se desplegó la aplicación públicamente. La propuesta contiene **89 archivos exactos**, incluidos 12 fixtures históricos obligatorios. Hay que aprobar **cada archivo**, no solo el workflow nuevo.
+**Corrección mínima de Chromium preparada; nueva ejecución remota pendiente.** La primera ejecución real `46310259146`, del commit `0cf0be982ac6f98b592937a2d7e1d146ff355e05`, falló en `browser-install`: exit 143 tras 600026 ms (presupuesto 600000 ms). `npm ci` y backend aprobaron. No se retuvo el log privado del instalador: **no se conoce si se bloqueó APT o la descarga**. No se afirma una causa ni una solución Linux comprobada localmente.
+
+Las secciones 2–6 conservan el contexto histórico de la validación/publicación inicial de 89 archivos, anterior a esa ejecución; sus frases de autorización y estado remoto no describen el estado actual. La publicación aprobada posterior de 90 archivos y la evidencia fallida no se regeneran ni sobrescriben con esta corrección. El padre conserva la revisión, commit/push autorizado, observación remota y cierre; no hay merge ni mantenimiento.
+
+## Corrección actual: qué comprobar
+
+1. En el runner hospedado, `browser-dependencies` ejecuta `npx --no-install playwright install-deps chromium`; solo si aprueba, `browser-download` ejecuta `npx --no-install playwright install chromium`. Ambos preceden al frontend y son obligatorios para entregar imagen.
+2. Ambos comparten **600000 ms**, no diez minutos por fase: un reloj monotónico fija el inicio; cada fase recibe solo el presupuesto restante. Un presupuesto agotado impide lanzar la segunda fase. Los JSON indican `budgetMs`, `allocatedMs`, `elapsedMs`, duración, exit y timeout solo cuando el wrapper observó `ETIMEDOUT`.
+3. El workflow valida diagnósticos con `always()` solo cuando existen archivos y sube únicamente los dos nombres JSON permitidos si esa validación aprobó. Una primera fase fallida puede producir solo su JSON. No convierte el job fallido en éxito; resultados completos e imagen siguen requiriendo todos los gates aprobados. Limpieza propia permanece `always()`.
+
+**Privacidad:** `.cache/pulsomx-ci/private/` sigue siendo privado. El artefacto separado `pulsomx-browser-diagnostics` conserva siete días únicamente `diagnostics/browser-dependencies.json` y, si existe, `diagnostics/browser-download.json`. Su esquema cerrado contiene etapa/check, procedencia, estado, códigos y números/booleanos; nunca texto, rutas, URLs, variables ni cuerpos. Los eventos son categorías fijas: bloqueo APT, repositorio APT, DNS, conexión expirada, TLS, inicio/error de descarga. No prueban por sí solos causa raíz. Cada stream se inspecciona hasta 1048576 bytes, indica truncamiento y omite líneas desconocidas; puede perder eventos posteriores al límite. Campos, archivos adicionales y symlinks se rechazan. El validador independiente `node scripts/ci/browser-diagnostics.mjs` no exige imagen ni runtime exitosos; en CI rechaza procedencia local.
+
+**Sin debilitamientos:** mismo lock Playwright 1.58.2, `PLAYWRIGHT_BROWSERS_PATH=node_modules/.cache/ms-playwright`, Chromium predeterminado en CI, sandbox habilitado, suites y gates existentes. `node scripts/ci/pipeline.mjs --local-chrome` sigue siendo solo una sonda local: no instala APT ni descarga en macOS; ambos diagnósticos dicen `local-probe-not-linux-install` (dependencias: marcador local sin instalación; descarga: sonda de Chrome). `CI` prohíbe esa opción. No demuestra instalación Linux.
+
+**Alternativas oficiales, versión 1.58.2:** [browsers.md](https://raw.githubusercontent.com/microsoft/playwright/v1.58.2/docs/src/browsers.md) documenta separar `install-deps` e `install`. `PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT` corresponde a conexión lenta demostrada, que aquí no se ha demostrado: no se agrega ni aumenta timeout, proxy, espejo ni opciones TLS. [ci.md](https://raw.githubusercontent.com/microsoft/playwright/v1.58.2/docs/src/ci.md) y [docker.md](https://raw.githubusercontent.com/microsoft/playwright/v1.58.2/docs/src/docker.md) ofrecen `mcr.microsoft.com/playwright:v1.58.2-noble`, con navegadores y dependencias del SO (el paquete npm se instala aparte). El root predeterminado desactiva sandbox; no es una sustitución aceptable. Nonroot/seccomp, Node 26 y acceso al Docker CLI exigirían trabajo de entorno adicional. Se prefiere primero el cambio mínimo hospedado y diagnóstico; no se descargó ni probó esa imagen.
+
+**Copia candidata (92 rutas exactas):** `candidatePaths()` del generador incluye ahora los dos archivos nuevos y `docs/actividad-2-cronologia-tdd.md`, además del cierre anterior y los 12 fixtures. Inspección sin escribir propuesta: `node --input-type=module -e "import {candidatePaths} from './scripts/ci/publication-proposal.mjs'; console.log(JSON.stringify(candidatePaths(process.cwd()), null, 2))"`. Copiar exactamente esa lista a un directorio temporal nuevo antes de `npm ci` o pruebas largas. Solo dentro de una copia aislada se puede ejecutar `PULSOMX_BROWSER_CHANNEL=chrome node scripts/ci/local-proof.mjs`: ese helper llama al generador y **no debe ejecutarse en la raíz real**, pues sobrescribiría la propuesta histórica. La corrección no publica un nuevo manifiesto ni prueba un run remoto.
 
 ## 1. Qué significa el pipeline
 
@@ -12,7 +28,7 @@
 |---|---|
 | Preparación | Node 26.13.0 desde `.nvmrc`, npm 11; `npm ci` con el lock existente. |
 | Backend | `npm test`: backend y regresión original aislada. |
-| Frontend | Playwright 1.58.2 del lock: `npx --no-install playwright install --with-deps chromium`, luego `npm run test:frontend`. Caché de navegador en `node_modules/.cache/ms-playwright`, canal sin definir en CI y sandbox habilitado. |
+| Frontend | Playwright 1.58.2 del lock: `npx --no-install playwright install-deps chromium`, después `npx --no-install playwright install chromium`, luego `npm run test:frontend`. Caché de navegador en `node_modules/.cache/ms-playwright`, canal sin definir en CI y sandbox habilitado. |
 | Regresiones | Dos archivos Docker existentes, pruebas CI y pruebas unitarias de la instrumentación REN-01. El benchmark no se mide mientras se construye la imagen. |
 | Construcción | Docker build real; SQL nativo y hash/verificación Argon2; UID 1000, `/data` 700, DB 600. |
 | Simulación | Compose con proyecto aleatorio, volumen NUEVO y puerto libre en loopback, distinto de 3001; `--env-file /dev/null`; secreto aleatorio de 48 bytes solo en memoria. Cuentas ficticias mediante `openDatabase`/`createUser`. |
@@ -20,7 +36,7 @@
 | Limpieza | `finally` y paso `always()`, con etiquetas y nombres exactos verificados antes de eliminar solamente contenedores, red y volumen nuevos del proyecto. Sin `prune` ni limpieza de volúmenes anteriores. |
 | Entrega | Después de pruebas y limpieza aprobadas, `docker image save` de la imagen comprobada; nunca exporta un contenedor, una base ni un volumen. |
 
-Cualquier fallo relevante bloquea la entrega y los uploads. El primer código de fallo se conserva: no hay `continue-on-error` ni tuberías que oculten errores. La limpieza no implica eliminar imágenes antiguas ni toda la caché de construcción: la etiqueta de la imagen del proyecto puede permanecer en Docker local. El contenedor manual del estudiante en `127.0.0.1:3001` y sus volúmenes anteriores no se tocaron.
+Cualquier fallo relevante bloquea la entrega y los uploads de resultados completos/imagen; solo el diagnóstico sanitizado validado puede subirse tras fallo. El primer código de fallo se conserva: no hay `continue-on-error` ni tuberías que oculten errores. La limpieza no implica eliminar imágenes antiguas ni toda la caché de construcción: la etiqueta de la imagen del proyecto puede permanecer en Docker local. El contenedor manual del estudiante en `127.0.0.1:3001` y sus volúmenes anteriores no se tocaron.
 
 ## 2. Resultados reales de la validación local
 

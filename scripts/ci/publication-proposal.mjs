@@ -19,6 +19,7 @@ export const requiredFiles = [
   'evidence/informe-pruebas.md', 'evidence/test-console.txt', 'evidence/test-results.json',
   '.github/workflows/ci-cd.yml', 'docs/actividad-2-cicd.md', 'evidence/actividad-2/cicd/README.md',
   'scripts/ci/safety.mjs', 'scripts/ci/pipeline.mjs', 'scripts/ci/docker-delivery.mjs', 'scripts/ci/publication-proposal.mjs', 'scripts/ci/local-proof.mjs', 'scripts/ci/artifacts.mjs', 'tests/ci/pipeline.test.mjs',
+  'scripts/ci/browser-diagnostics.mjs', 'tests/ci/browser-diagnostics.test.mjs', 'docs/actividad-2-cronologia-tdd.md',
   'docs/actividad-2-planificacion.md', 'docs/actividad-2-backend.md', 'docs/actividad-2-autenticacion.md', 'docs/actividad-2-api-reportes.md', 'docs/actividad-2-integracion-frontend.md', 'docs/actividad-2-docker.md',
 ];
 const forbidden = /(?:^|\/)(?:\.env(?:\..*)?|node_modules|\.git|private|\.cache|screenshots|runs)(?:\/|$)|\.(?:db|sqlite3?|pem|key|p12|har|zip|log|tar|gz)$/i;

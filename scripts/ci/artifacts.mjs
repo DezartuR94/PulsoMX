@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateSummary, validatePayload, deliveryAllowed } from './safety.mjs';
-export const requiredChecks = ['install', 'backend', 'browser-install', 'frontend', 'docker-tests', 'ci-tests', 'performance-tests'];
+export const requiredChecks = ['install', 'backend', 'browser-dependencies', 'browser-download', 'frontend', 'docker-tests', 'ci-tests', 'performance-tests'];
 export function digestFile(path) {
   const hash = createHash('sha256'); const fd = openSync(path, 'r'); const buffer = Buffer.alloc(1024 * 1024);
   try { let size; while ((size = readSync(fd, buffer)) > 0) hash.update(buffer.subarray(0, size)); } finally { closeSync(fd); }
