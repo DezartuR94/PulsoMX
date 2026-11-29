@@ -10,6 +10,8 @@ jobs:
   validate-and-package:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      PULSOMX_CI_BROWSER_CHANNEL: chrome
     steps:
       - name: Checkout without persisted credentials
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -21,7 +23,7 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       # The runner captures private stdout/stderr, propagates the exact failed
-      # exit code, and orders npm ci -> npm test -> system deps -> Chromium download ->
+      # exit code, and orders npm ci -> npm test -> system deps -> installed Chrome probe ->
       # npm run test:frontend -> Docker tests -> build/native/Compose -> image save.
       - name: Checks and isolated simulated delivery
         run: node scripts/ci/pipeline.mjs
@@ -42,7 +44,7 @@ jobs:
           include-hidden-files: true
           path: |
             .cache/pulsomx-ci/diagnostics/browser-dependencies.json
-            .cache/pulsomx-ci/diagnostics/browser-download.json
+            .cache/pulsomx-ci/diagnostics/browser-provision.json
       - name: Validate explicit artifact schemas, payload and image digest
         run: node scripts/ci/artifacts.mjs
       - name: Safe check summaries

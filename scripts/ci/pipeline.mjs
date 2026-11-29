@@ -1,18 +1,16 @@
 import { mkdirSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { runCheck, deliveryAllowed } from './safety.mjs';
 import { requiredChecks, validateArtifacts } from './artifacts.mjs';
-import { runBrowserChecks } from './browser-diagnostics.mjs';
+import { runBrowserChecks, browserEnvironment } from './browser-diagnostics.mjs';
 import { deliver, cleanup } from './docker-delivery.mjs';
 const root = '.cache/pulsomx-ci';
 const localChrome = process.argv.length === 3 && process.argv[2] === '--local-chrome';
 if (!(process.argv.length === 2 || localChrome) || (localChrome && process.env.CI)) {
   console.error('Usage: node scripts/ci/pipeline.mjs [--local-chrome (local only)]'); process.exitCode = 1;
 } else {
-  const env = { ...process.env, PLAYWRIGHT_BROWSERS_PATH: 'node_modules/.cache/ms-playwright' };
-  delete env.PULSOMX_BROWSER_CHANNEL;
-  if (localChrome) env.PULSOMX_BROWSER_CHANNEL = 'chrome';
   const results = [];
   try {
+    const env = browserEnvironment(process.env, { localChrome });
     if (existsSync(root)) throw Error('Fresh pipeline directory required');
     mkdirSync(`${root}/results`, { recursive: true, mode: 0o700 });
     const checks = [

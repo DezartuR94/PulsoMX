@@ -28,7 +28,7 @@ test('remote phases use separate pinned commands and one monotonic 600000ms dead
   const results = api.runBrowserChecks({ root: dir, env: {}, now: () => ticks.shift(), run: fakeRun(dir, calls) });
   assert.deepEqual(calls.map(c => [c.command, c.executable, c.args, c.timeout]), [
     ['browser-dependencies', 'npx', ['--no-install', 'playwright', 'install-deps', 'chromium'], 600000],
-    ['browser-download', 'npx', ['--no-install', 'playwright', 'install', 'chromium'], 480000],
+    ['browser-provision', 'npx', ['--no-install', 'playwright', 'install', 'chromium'], 480000],
   ]);
   assert.deepEqual(results.map(r => r.exitCode), [0, 0]);
   const diagnostics = api.validateDiagnostics(dir);
@@ -56,7 +56,7 @@ test('deadline exhaustion prevents second subprocess; timeout observation remain
 }));
 test('actual timeout and signal keep private output and safe summary semantics', () => fixture(dir => {
   let observed;
-  const r = runCheck('browser-download', process.execPath, ['-e', 'setTimeout(()=>{},5000)'], { directory: dir, timeout: 30, observe: value => { observed = value; } });
+  const r = runCheck('browser-provision', process.execPath, ['-e', 'setTimeout(()=>{},5000)'], { directory: dir, timeout: 30, observe: value => { observed = value; } });
   assert.equal(r.exitCode, 143); assert.deepEqual(observed, { timedOut: true });
   assert.deepEqual(Object.keys(r).sort(), ['command', 'durationMs', 'exitCode']);
   const signal = runCheck('backend', process.execPath, ['-e', "process.kill(process.pid,'SIGTERM')"], { directory: dir });
@@ -64,7 +64,7 @@ test('actual timeout and signal keep private output and safe summary semantics',
 }));
 test('validator rejects unknown fields, unsafe values, files and symlink ancestors', () => fixture(dir => {
   api.runBrowserChecks({ root: dir, env: {}, now: () => 0, run: fakeRun(dir, []) });
-  const path = join(dir, 'diagnostics/browser-download.json'); const original = readFileSync(path, 'utf8'); const d = JSON.parse(original);
+  const path = join(dir, 'diagnostics/browser-provision.json'); const original = readFileSync(path, 'utf8'); const d = JSON.parse(original);
   for (const value of [{ ...d, raw: 'unknown' }, { ...d, events: ['Cookie: unknown'] }, { ...d, stdout: { ...d.stdout, path: '/private' } }, { ...d, allocatedMs: 600001 }, { ...d, timedOut: 'true' }, { ...d, exitCode: 23 }]) {
     writeFileSync(path, JSON.stringify(value)); assert.throws(() => api.validateDiagnostics(dir));
   }
@@ -77,7 +77,7 @@ test('validator rejects unknown fields, unsafe values, files and symlink ancesto
   const linked = join(dir, 'linked'); symlinkSync(dir, linked); assert.throws(() => api.validateDiagnostics(linked));
 }));
 test('unknown installer output stays private; capped streams and download failures validate', () => fixture(dir => {
-  const run = fakeRun(dir, [], { fail: 'browser-download', timeout: true });
+  const run = fakeRun(dir, [], { fail: 'browser-provision', timeout: true });
   api.runBrowserChecks({ root: dir, env: {}, now: () => 0, run: (name, executable, args, options) => {
     const r = run(name, executable, args, options);
     writeFileSync(join(options.directory, `${name}.stdout.log`), 'unknown-secret-line\n'.repeat(100000));
@@ -91,7 +91,7 @@ test('unknown installer output stays private; capped streams and download failur
   assert.doesNotMatch(JSON.stringify(d), /unknown-secret|private.invalid/);
 }));
 test('local probe is labeled non-Linux and cannot bypass CI install gates', () => fixture(dir => {
-  const calls = []; const env = { ...process.env }; delete env.CI;
+  const calls = []; const env = { ...process.env }; delete env.CI; delete env.PULSOMX_CI_BROWSER_CHANNEL;
   const originalCI = process.env.CI;
   try {
     delete process.env.CI; // Simulate local provenance, even in the CI test worker.
@@ -116,10 +116,10 @@ test('diagnostic CLI validates failure evidence alone and blocks unknown payload
   const failure = invoke(); assert.equal(failure.status, 1); assert.equal(failure.stdout, ''); assert.equal(failure.stderr, 'Browser diagnostic upload blocked.\n');
 }));
 test('both remote phases are required and new source closure preserves canonical chronology', () => {
-  assert.ok(requiredChecks.includes('browser-dependencies')); assert.ok(requiredChecks.includes('browser-download')); assert.ok(!requiredChecks.includes('browser-install'));
+  assert.ok(requiredChecks.includes('browser-dependencies')); assert.ok(requiredChecks.includes('browser-provision')); assert.ok(!requiredChecks.includes('browser-download')); assert.ok(!requiredChecks.includes('browser-install'));
   const complete = requiredChecks.map(command => ({ command, exitCode: 0, durationMs: 1 }));
   assert.equal(deliveryAllowed(complete, requiredChecks), true);
-  for (const phase of ['browser-dependencies', 'browser-download']) assert.equal(deliveryAllowed(complete.filter(r => r.command !== phase), requiredChecks), false);
+  for (const phase of ['browser-dependencies', 'browser-provision']) assert.equal(deliveryAllowed(complete.filter(r => r.command !== phase), requiredChecks), false);
   for (const path of ['scripts/ci/browser-diagnostics.mjs', 'tests/ci/browser-diagnostics.test.mjs', 'docs/actividad-2-cronologia-tdd.md']) assert.ok(requiredFiles.includes(path), path);
   const paths = candidatePaths(process.cwd()); assert.equal(paths.length, new Set(paths).size);
 });
@@ -128,11 +128,92 @@ test('workflow failure upload validates exact diagnostics independently, while d
   assert.match(text, /id: browser-diagnostics\n\s+if: \$\{\{ always\(\) && hashFiles\('\.cache\/pulsomx-ci\/diagnostics\/\*'\) != '' \}\}/);
   assert.match(text, /run: node scripts\/ci\/browser-diagnostics.mjs/);
   assert.match(text, /if: \$\{\{ always\(\) && steps.browser-diagnostics.outcome == 'success' \}\}/);
-  for (const phase of ['browser-dependencies', 'browser-download']) assert.ok(text.includes(`.cache/pulsomx-ci/diagnostics/${phase}.json`));
+  for (const phase of ['browser-dependencies', 'browser-provision']) assert.ok(text.includes(`.cache/pulsomx-ci/diagnostics/${phase}.json`));
   assert.doesNotMatch(text, /continue-on-error|path:.*private/);
   const imageStep = text.slice(text.indexOf('      - name: Checked delivery image only'));
   assert.doesNotMatch(imageStep, /always\(\)/); assert.match(imageStep, /image.tar/);
 });
+const hostedEnv = { CI: 'true', GITHUB_ACTIONS: 'true', PULSOMX_CI_BROWSER_CHANNEL: 'chrome' };
+const probeLine = version => `Playwright 1.58.2; chrome ${version}; sandbox habilitado; contexto efímero; about:blank aprobado.\n`;
+function hostedRun(dir, calls, { output = probeLine('158.0.8127.36'), exitCode = 0 } = {}) {
+  const run = fakeRun(dir, calls);
+  return (command, executable, args, options) => {
+    const r = run(command, executable, args, options);
+    if (command === 'browser-provision') {
+      assert.equal(options.env.PULSOMX_BROWSER_CHANNEL, 'chrome');
+      writeFileSync(join(options.directory, `${command}.stdout.log`), output);
+      return { ...r, exitCode };
+    }
+    return r;
+  };
+}
+test('explicit hosted Chrome uses real probe command, actual version and no binary download', () => fixture(dir => {
+  const calls = []; const ticks = [0, 0, 26000, 26000, 28000];
+  const results = api.runBrowserChecks({ root: dir, env: hostedEnv, now: () => ticks.shift(), run: hostedRun(dir, calls) });
+  assert.deepEqual(calls.map(c => [c.command, c.executable, c.args, c.timeout]), [
+    ['browser-dependencies', 'npx', ['--no-install', 'playwright', 'install-deps', 'chromium'], 600000],
+    ['browser-provision', process.execPath, ['scripts/test-frontend-browser.mjs', '--probe'], 574000],
+  ]);
+  assert.deepEqual(results.map(r => r.exitCode), [0, 0]);
+  const [apt, probe] = api.validateDiagnostics(dir, { remoteOnly: true });
+  assert.equal(apt.browserVersion, null); assert.equal(apt.stage, 'system-dependencies');
+  assert.equal(probe.provenance, 'hosted-remote-installed-chrome'); assert.equal(probe.stage, 'installed-browser-validation');
+  assert.equal(probe.browserChannel, 'chrome'); assert.equal(probe.browserVersion, '158.0.8127.36'); assert.equal(probe.budgetMs, 600000);
+  assert.doesNotMatch(JSON.stringify(probe), /synthetic|private|Cookie|Bearer|argon2|token=/);
+}));
+test('hosted missing, invalid, duplicate or untrusted version fails closed with diagnostic and no fallback', () => {
+  for (const output of ['', probeLine('not-a-version'), probeLine('158.0.8127.36?token=synthetic'), probeLine('158.0.8127.36').repeat(2), 'unknown 158.0.8127.36']) fixture(dir => {
+    const calls = [];
+    const results = api.runBrowserChecks({ root: dir, env: hostedEnv, now: () => 0, run: hostedRun(dir, calls, { output }) });
+    assert.equal(results[1].exitCode, 1); assert.equal(calls.length, 2); assert.equal(deliveryAllowed(results, requiredChecks), false);
+    const d = api.validateDiagnostics(dir, { remoteOnly: true })[1];
+    assert.equal(d.status, 'failed'); assert.equal(d.browserVersion, null); assert.ok(d.events.includes('browser-version-invalid'));
+  });
+} );
+test('missing hosted Chrome keeps probe exit, failure evidence and no fallback', () => fixture(dir => {
+  const calls = [];
+  const results = api.runBrowserChecks({ root: dir, env: hostedEnv, now: () => 0, run: hostedRun(dir, calls, { output: 'unknown synthetic-private-path', exitCode: 23 }) });
+  assert.equal(results[1].exitCode, 23); assert.equal(calls.length, 2);
+  const d = api.validateDiagnostics(dir, { remoteOnly: true })[1];
+  assert.equal(d.browserVersion, null); assert.equal(d.timedOut, false); assert.equal(d.status, 'failed'); assert.doesNotMatch(JSON.stringify(d), /synthetic|private/);
+}));
+test('hosted selection requires exact CI envelope, rejects flags before subprocess/state and preserves default environment', () => {
+  for (const env of [{ ...hostedEnv, CI: '' }, { ...hostedEnv, GITHUB_ACTIONS: '' }, { ...hostedEnv, PULSOMX_CI_BROWSER_CHANNEL: 'chromium' }, { ...hostedEnv, PULSOMX_CI_BROWSER_CHANNEL: '/private/browser' }]) fixture(dir => {
+    const root = join(dir, 'not-created'); let calls = 0;
+    assert.throws(() => api.runBrowserChecks({ root, env, run: () => { calls++; } })); assert.equal(calls, 0); assert.equal(existsSync(root), false);
+  });
+  assert.equal(api.browserEnvironment({ ...hostedEnv, PULSOMX_BROWSER_CHANNEL: 'unsafe' }).PULSOMX_BROWSER_CHANNEL, 'chrome');
+  assert.equal(api.browserEnvironment({ PULSOMX_BROWSER_CHANNEL: 'chrome' }).PULSOMX_BROWSER_CHANNEL, undefined);
+  assert.equal(api.browserEnvironment({}).PLAYWRIGHT_BROWSERS_PATH, 'node_modules/.cache/ms-playwright');
+});
+test('validator rejects unsafe version/channel/stage/provenance with canonical JSON', () => fixture(dir => {
+  api.runBrowserChecks({ root: dir, env: hostedEnv, now: () => 0, run: hostedRun(dir, []) });
+  const path = join(dir, 'diagnostics/browser-provision.json'); const original = readFileSync(path, 'utf8'); const d = JSON.parse(original);
+  for (const value of [{ ...d, browserVersion: 'secret/path' }, { ...d, browserVersion: null }, { ...d, browserChannel: 'unsafe' }, { ...d, stage: 'binary-download' }, { ...d, provenance: 'remote-install' }]) {
+    writeFileSync(path, JSON.stringify(value, null, 2) + '\n'); assert.throws(() => api.validateDiagnostics(dir, { remoteOnly: true }));
+  }
+  writeFileSync(path, original);
+}));
+test('public hosted pipeline maps frontend channel, validates probe and never downloads Chromium', () => fixture(dir => {
+  mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'scripts')); mkdirSync(join(dir, 'tests/ci'), { recursive: true }); mkdirSync(join(dir, 'tests/performance'), { recursive: true });
+  writeFileSync(join(dir, 'scripts/test-frontend-browser.mjs'), `if(process.env.PULSOMX_BROWSER_CHANNEL!=='chrome')process.exit(29);console.log(${JSON.stringify(probeLine('158.0.8127.99').trim())});`);
+  const npm = `#!${process.execPath}\nif(process.argv[2]==='run'){if(process.env.PULSOMX_BROWSER_CHANNEL!=='chrome')process.exit(29);process.exit(23)}\n`;
+  const npx = `#!${process.execPath}\nif(process.argv[4]!=='install-deps')process.exit(29);\n`;
+  for (const [name, text] of [['npm', npm], ['npx', npx]]) { writeFileSync(join(dir, 'bin', name), text); chmodSync(join(dir, 'bin', name), 0o700); }
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../scripts/ci/pipeline.mjs', import.meta.url))], { cwd: dir, env: { ...process.env, ...hostedEnv, PATH: `${dir}/bin:${process.env.PATH}` }, encoding: 'utf8', timeout: 3000 });
+  assert.equal(result.status, 23); assert.equal(result.stderr, '');
+  const summaries = result.stdout.trim().split('\n').map(JSON.parse);
+  assert.deepEqual(summaries.map(s => [s.command, s.exitCode]), [['install', 0], ['backend', 0], ['browser-dependencies', 0], ['browser-provision', 0], ['frontend', 23]]);
+  assert.ok(summaries.every(s => Object.keys(s).sort().join(',') === 'command,durationMs,exitCode'));
+  assert.equal(api.validateDiagnostics(join(dir, '.cache/pulsomx-ci'), { remoteOnly: true })[1].browserVersion, '158.0.8127.99');
+  assert.equal(existsSync(join(dir, '.cache/pulsomx-ci/delivery')), false);
+}));
+test('public invalid hosted flag rejects before creating state and workflow selects the explicit strategy', () => fixture(dir => {
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../scripts/ci/pipeline.mjs', import.meta.url))], { cwd: dir, env: { ...process.env, ...hostedEnv, PULSOMX_CI_BROWSER_CHANNEL: 'unsafe' }, encoding: 'utf8', timeout: 1000 });
+  assert.equal(result.status, 1); assert.equal(result.stdout, ''); assert.equal(result.stderr, 'Pipeline stopped; delivery blocked. Private diagnostics are not artifacts.\n');
+  assert.equal(existsSync(join(dir, '.cache')), false);
+  assert.match(readFileSync('.github/workflows/ci-cd.yml', 'utf8'), /env:\n\s+PULSOMX_CI_BROWSER_CHANNEL: chrome/);
+}));
 test('public pipeline failure in either remote phase keeps safe diagnostics but no image', () => {
   for (const failure of ['install-deps', 'install']) fixture(dir => {
     mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'tests/ci'), { recursive: true }); mkdirSync(join(dir, 'tests/performance'), { recursive: true });
@@ -140,10 +221,11 @@ test('public pipeline failure in either remote phase keeps safe diagnostics but 
       const source = executable === 'npm' ? 'process.exit(0)' : `console.error('unrecognized synthetic-secret /Users/private'); if(process.argv[4]===${JSON.stringify(failure)})process.exit(23)`;
       writeFileSync(join(dir, 'bin', executable), `#!${process.execPath}\n${source}\n`); chmodSync(join(dir, 'bin', executable), 0o700);
     }
-    const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../scripts/ci/pipeline.mjs', import.meta.url))], { cwd: dir, env: { ...process.env, CI: 'true', PATH: `${dir}/bin:${process.env.PATH}` }, encoding: 'utf8', timeout: 3000 });
+    const env = { ...process.env, CI: 'true', PATH: `${dir}/bin:${process.env.PATH}` }; delete env.PULSOMX_CI_BROWSER_CHANNEL;
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../scripts/ci/pipeline.mjs', import.meta.url))], { cwd: dir, env, encoding: 'utf8', timeout: 3000 });
     assert.equal(result.status, 23); assert.equal(result.stderr, ''); assert.doesNotMatch(result.stdout, /synthetic-secret|Users|private/);
     const summaries = result.stdout.trim().split('\n').map(JSON.parse);
-    assert.deepEqual(summaries.map(s => s.command), ['install', 'backend', 'browser-dependencies', ...(failure === 'install' ? ['browser-download'] : [])]);
+    assert.deepEqual(summaries.map(s => s.command), ['install', 'backend', 'browser-dependencies', ...(failure === 'install' ? ['browser-provision'] : [])]);
     assert.equal(summaries.at(-1).exitCode, 23);
     assert.ok(api.validateDiagnostics(join(dir, '.cache/pulsomx-ci')).length > 0);
     assert.equal(existsSync(join(dir, '.cache/pulsomx-ci/delivery')), false);
