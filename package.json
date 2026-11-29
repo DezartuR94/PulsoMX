@@ -1,0 +1,34 @@
+{
+  "name": "pulsomx",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.13.0 <27",
+    "npm": ">=11 <12"
+  },
+  "scripts": {
+    "start": "node server/start.mjs",
+    "create-user": "node scripts/create-user.mjs",
+    "check:auth": "node scripts/check-auth.mjs",
+    "check:reports": "node scripts/check-reports.mjs",
+    "test:frontend": "node scripts/test-frontend.mjs",
+    "test:reports": "node --test tests/backend/reports*.test.mjs",
+    "test:auth": "node --test tests/backend/auth*.test.mjs",
+    "test:roles": "node --test --test-name-pattern=Middleware tests/backend/auth-foundation.test.mjs",
+    "test:backend": "node --test tests/backend/*.test.mjs",
+    "test:original": "node scripts/test-reports-original.mjs",
+    "test": "npm run test:backend && npm run test:original"
+  },
+  "dependencies": {
+    "@inquirer/password": "5.3.1",
+    "argon2": "0.45.2",
+    "better-sqlite3": "13.2.0",
+    "express": "5.3.0",
+    "express-session": "1.19.0",
+    "helmet": "8.3.0"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
+}

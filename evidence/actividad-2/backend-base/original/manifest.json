@@ -1,0 +1,42 @@
+[
+  {
+    "source": "index.html",
+    "backup": "evidence/actividad-2/backend-base/original/index.html",
+    "sha256": "3cbee680d1748617ea82f033fb4e9dd4b5814f2d43b86e2a61255bc8bac0089e"
+  },
+  {
+    "source": "css/styles.css",
+    "backup": "evidence/actividad-2/backend-base/original/css/styles.css",
+    "sha256": "cdfd90baeeb841cdfc1cb3cd65b54f5446475001e1e452cd8ed51666c182c2d9"
+  },
+  {
+    "source": "js/app.js",
+    "backup": "evidence/actividad-2/backend-base/original/js/app.js",
+    "sha256": "ec4b43d5e7063d8fe5880275b731f73e697567bb3c3a91e6cdf9aae6b8b20e8d"
+  },
+  {
+    "source": "js/core.mjs",
+    "backup": "evidence/actividad-2/backend-base/original/js/core.mjs",
+    "sha256": "c4e51aa01ad18ebfc653839d038ef876af722dac8a6b4a1496381d12f5fb98db"
+  },
+  {
+    "source": "tests/run-tests.mjs",
+    "backup": "evidence/actividad-2/backend-base/original/tests/run-tests.mjs",
+    "sha256": "b7156e465c6d07c6e60ac391585e1e3fbbfc28a1cd30c451a9eeb2a189baa77c"
+  },
+  {
+    "source": "evidence/informe-pruebas.md",
+    "backup": "evidence/actividad-2/backend-base/original/evidence/informe-pruebas.md",
+    "sha256": "6c84b540478de65ec2d10e2866f9adc53fb649610ca4dbe24235a45fb0997513"
+  },
+  {
+    "source": "evidence/test-console.txt",
+    "backup": "evidence/actividad-2/backend-base/original/evidence/test-console.txt",
+    "sha256": "2b8d94d86b8e7112326743a2020ad7c36a0ef26ad616205eee4d032b713511a5"
+  },
+  {
+    "source": "evidence/test-results.json",
+    "backup": "evidence/actividad-2/backend-base/original/evidence/test-results.json",
+    "sha256": "8a0f643ec5ddab9730fce89e1976882680659e37ab9ed1e8c6e8c50545439bd8"
+  }
+]

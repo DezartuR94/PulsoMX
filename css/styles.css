@@ -96,4 +96,17 @@ footer { border-top: 1px solid var(--line); }
   .split-heading, .footer-row { align-items: start; flex-direction: column; padding-block: 18px; }
 }
 
+[hidden] { display: none !important; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.session-row, .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-block: 20px; }
+.login-section { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; padding-block: 70px; }
+.login-section h1 { font-size: clamp(2.5rem, 5vw, 4rem); }
+.report-card h3, .report-description, .footer-row p { overflow-wrap: anywhere; }
+.pagination label { max-width: 150px; }
+@media (max-width: 780px) {
+  .login-section { grid-template-columns: 1fr; gap: 28px; }
+  .report-card-header { flex-wrap: wrap; }
+  .report-actions { flex-wrap: wrap; }
+  form { padding: 22px; min-width: 0; }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

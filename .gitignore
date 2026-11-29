@@ -7,6 +7,17 @@
 
 # Dependencias y archivos temporales
 node_modules/
+.cache/
+.tmp/
+server/private/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.bak
+*.backup
 *.log
 *.tmp
 *.swp

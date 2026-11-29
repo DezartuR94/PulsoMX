@@ -1,5 +1,5 @@
 {
-  "executedAt": "2026-11-21T18:55:50.373Z",
+  "executedAt": "2026-11-27T22:19:13.293Z",
   "environment": "darwin v26.13.0",
   "total": 12,
   "passed": 12,
@@ -9,7 +9,7 @@
       "area": "Funcional",
       "name": "Acepta un reporte válido",
       "status": "APROBADA",
-      "durationMs": 0.189
+      "durationMs": 0.186
     },
     {
       "area": "Funcional",
@@ -21,61 +21,61 @@
       "area": "Funcional",
       "name": "Crea un reporte pendiente con fecha",
       "status": "APROBADA",
-      "durationMs": 4.497
+      "durationMs": 6.079
     },
     {
       "area": "Funcional",
       "name": "Filtra por texto sin depender de acentos",
       "status": "APROBADA",
-      "durationMs": 1.151
+      "durationMs": 0.792
     },
     {
       "area": "Funcional",
       "name": "Filtra por categoría y estado",
       "status": "APROBADA",
-      "durationMs": 0.025
+      "durationMs": 0.018
     },
     {
       "area": "Funcional",
       "name": "Calcula el resumen por estado",
       "status": "APROBADA",
-      "durationMs": 0.689
+      "durationMs": 0.663
     },
     {
       "area": "Funcional",
       "name": "El flujo de estado termina en Resuelto",
       "status": "APROBADA",
-      "durationMs": 0.019
+      "durationMs": 0.018
     },
     {
       "area": "Seguridad",
       "name": "La interfaz no inserta contenido con innerHTML",
       "status": "APROBADA",
-      "durationMs": 0.068
+      "durationMs": 0.13
     },
     {
       "area": "Seguridad",
       "name": "Categorías y estados usan listas permitidas",
       "status": "APROBADA",
-      "durationMs": 0.028
+      "durationMs": 0.031
     },
     {
       "area": "Seguridad",
       "name": "Los campos sensibles tienen límites de longitud",
       "status": "APROBADA",
-      "durationMs": 0.009
+      "durationMs": 0.01
     },
     {
       "area": "Seguridad",
       "name": "No se solicita geolocalización ni contraseña",
       "status": "APROBADA",
-      "durationMs": 0.784
+      "durationMs": 0.603
     },
     {
       "area": "Rendimiento",
       "name": "Filtra 10 000 reportes en menos de 200 ms",
       "status": "APROBADA",
-      "durationMs": 10.486
+      "durationMs": 10.084
     }
   ]
 }

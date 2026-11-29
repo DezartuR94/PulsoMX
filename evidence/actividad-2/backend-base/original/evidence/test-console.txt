@@ -1,0 +1,18 @@
+┌─────────┬───────────────┬───────────────────────────────────────────────────┬────────────┬────────────┐
+│ (index) │ area          │ name                                              │ status     │ durationMs │
+├─────────┼───────────────┼───────────────────────────────────────────────────┼────────────┼────────────┤
+│ 0       │ 'Funcional'   │ 'Acepta un reporte válido'                        │ 'APROBADA' │ 0.189      │
+│ 1       │ 'Funcional'   │ 'Rechaza campos incompletos'                      │ 'APROBADA' │ 0.01       │
+│ 2       │ 'Funcional'   │ 'Crea un reporte pendiente con fecha'             │ 'APROBADA' │ 4.497      │
+│ 3       │ 'Funcional'   │ 'Filtra por texto sin depender de acentos'        │ 'APROBADA' │ 1.151      │
+│ 4       │ 'Funcional'   │ 'Filtra por categoría y estado'                   │ 'APROBADA' │ 0.025      │
+│ 5       │ 'Funcional'   │ 'Calcula el resumen por estado'                   │ 'APROBADA' │ 0.689      │
+│ 6       │ 'Funcional'   │ 'El flujo de estado termina en Resuelto'          │ 'APROBADA' │ 0.019      │
+│ 7       │ 'Seguridad'   │ 'La interfaz no inserta contenido con innerHTML'  │ 'APROBADA' │ 0.068      │
+│ 8       │ 'Seguridad'   │ 'Categorías y estados usan listas permitidas'     │ 'APROBADA' │ 0.028      │
+│ 9       │ 'Seguridad'   │ 'Los campos sensibles tienen límites de longitud' │ 'APROBADA' │ 0.009      │
+│ 10      │ 'Seguridad'   │ 'No se solicita geolocalización ni contraseña'    │ 'APROBADA' │ 0.784      │
+│ 11      │ 'Rendimiento' │ 'Filtra 10 000 reportes en menos de 200 ms'       │ 'APROBADA' │ 10.486     │
+└─────────┴───────────────┴───────────────────────────────────────────────────┴────────────┴────────────┘
+
+Resultado: 12/12 pruebas aprobadas.

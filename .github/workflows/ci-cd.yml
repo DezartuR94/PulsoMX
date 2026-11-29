@@ -1,0 +1,52 @@
+name: PulsoMX CI and simulated delivery
+on:
+  push:
+    branches: [actividad-2-seguridad-devops, main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Project Node version
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # The runner captures private stdout/stderr, propagates the exact failed
+      # exit code, and orders npm ci -> npm test -> pinned Chromium with deps ->
+      # npm run test:frontend -> Docker tests -> build/native/Compose -> image save.
+      - name: Checks and isolated simulated delivery
+        run: node scripts/ci/pipeline.mjs
+      - name: Always clean only verified pipeline-owned resources
+        if: always()
+        run: node scripts/ci/docker-delivery.mjs --cleanup
+      - name: Validate explicit artifact schemas, payload and image digest
+        run: node scripts/ci/artifacts.mjs
+      - name: Safe check summaries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pulsomx-safe-results
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: true
+          path: |
+            .cache/pulsomx-ci/results/checks.json
+            .cache/pulsomx-ci/results/runtime.json
+      - name: Checked delivery image only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pulsomx-checked-image
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: true
+          path: |
+            .cache/pulsomx-ci/delivery/image.tar
+            .cache/pulsomx-ci/delivery/image.json

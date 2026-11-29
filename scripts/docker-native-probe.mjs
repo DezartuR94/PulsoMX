@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import Database from 'better-sqlite3';
+import argon2 from 'argon2';
+import { randomBytes } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { existsSync, readdirSync, lstatSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+const db = new Database(':memory:');
+try { assert.equal(db.prepare('SELECT 6 * 7 AS answer').get().answer, 42); } finally { db.close(); }
+const password = randomBytes(48).toString('base64url');
+assert.ok(await argon2.verify(await argon2.hash(password, { type: argon2.argon2id }), password));
+assert.equal(process.getuid(), 1000);
+assert.equal(existsSync('/app/node_modules/playwright'), false);
+assert.equal(existsSync('/app/server/private'), false);
+for (const forbidden of ['.git', '.env', 'tests', 'docs', 'evidence', 'odd']) assert.equal(existsSync(`/app/${forbidden}`), false);
+assert.equal(lstatSync('/data').uid, 1000);
+assert.equal(lstatSync('/data').mode & 0o777, 0o700);
+const dbExists = existsSync('/data/pulsomx.sqlite3');
+const paths = readdirSync('/app').sort();
+console.log(JSON.stringify({ node: process.version, npm: process.env.npm_config_user_agent ?? null, arch: process.arch, platform: process.platform, uid: process.getuid(), sqlite: require('better-sqlite3/package.json').version, argon2: require('argon2/package.json').version, nativeSQL: true, hashVerify: true, dbExists, paths, data: { uid: lstatSync('/data').uid, mode: (lstatSync('/data').mode & 0o777).toString(8) } }));

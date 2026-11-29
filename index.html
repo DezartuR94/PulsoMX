@@ -23,12 +23,17 @@
     </div>
   </header>
 
-  <main id="contenido">
+  <p id="startup-status" class="shell" role="status"></p>
+  <div id="session-controls" class="shell session-row" hidden>
+    <span>Rol: <strong id="session-role"></strong></span>
+    <button id="logout-button" class="button secondary" type="button">Cerrar sesión</button>
+  </div>
+  <main id="contenido" hidden>
     <section id="inicio" class="hero shell">
       <div>
         <p class="eyebrow">Proyecto académico de Ingeniería de Software</p>
         <h1>Reportes vecinales con seguimiento sencillo</h1>
-        <p class="hero-copy">PulsoMX organiza problemas de la comunidad en un solo lugar. Esta versión funciona sin servidor y guarda la información únicamente en este navegador.</p>
+        <p class="hero-copy">PulsoMX organiza problemas de la comunidad en un solo lugar. Los reportes se guardan en el servidor mediante una API protegida y SQLite. Inicia sesión para consultar y participar.</p>
         <div class="hero-actions">
           <a class="button primary" href="#nuevo-reporte">Crear un reporte</a>
           <a class="button secondary" href="#reportes">Ver reportes</a>
@@ -36,13 +41,13 @@
       </div>
       <aside class="privacy-note" aria-label="Alcance de la versión">
         <strong>Versión demostrativa</strong>
-        <p>No solicita ubicación exacta, cuenta ni datos personales. Los tres reportes iniciales son ejemplos ficticios.</p>
+        <p>Usa solo cuentas y reportes ficticios. El servidor vincula cada reporte con su cuenta: no es anónimo. Ambos roles consultan; solo administración cambia estados y exporta. No incluyas datos personales ni ubicación exacta. Se propone eliminar datos al cerrar la evaluación y como máximo 30 días después, con confirmación del responsable. Las exportaciones requieren borrado separado.</p>
       </aside>
     </section>
 
     <section class="stats-section shell" aria-labelledby="resumen-titulo">
       <div class="section-heading">
-        <p class="eyebrow">Resumen local</p>
+        <p class="eyebrow">Resumen comunitario</p>
         <h2 id="resumen-titulo">Estado de los reportes</h2>
       </div>
       <div class="stats-grid">
@@ -60,7 +65,7 @@
             <p class="eyebrow">Consulta</p>
             <h2>Reportes de la comunidad</h2>
           </div>
-          <button id="export-button" class="button secondary" type="button">Exportar datos</button>
+          <button id="export-button" class="button secondary" type="button" hidden>Exportar datos</button>
         </div>
 
         <div class="filters" aria-label="Filtros de reportes">
@@ -86,8 +91,15 @@
             </select>
           </label>
         </div>
+        <p id="app-status" role="status"></p>
         <p id="results-count" class="results-count" aria-live="polite"></p>
         <div id="reports-list" class="reports-grid"></div>
+        <div class="pagination" aria-label="Paginación">
+          <button id="previous-page" class="button secondary" type="button" disabled>Anterior</button>
+          <span id="page-info" aria-live="polite"></span>
+          <button id="next-page" class="button secondary" type="button" disabled>Siguiente</button>
+          <label>Por página<select id="page-size"><option>2</option><option selected>20</option><option>50</option></select></label>
+        </div>
         <div id="empty-state" class="empty-state" hidden>
           <h3>No encontramos reportes</h3>
           <p>Prueba con otros filtros o registra un reporte nuevo.</p>
@@ -137,8 +149,7 @@
 
   <footer>
     <div class="shell footer-row">
-      <p><strong>PulsoMX</strong> · Prototipo académico · Datos guardados en tu navegador</p>
-      <button id="reset-button" class="text-button" type="button">Restablecer demostración</button>
+      <p><strong>PulsoMX</strong> · Prototipo académico · Reportes en SQLite. Solo el tema se guarda en tu navegador; los reportes locales anteriores no se importan ni borran. Sin rastreo externo.</p>
     </div>
   </footer>
 

@@ -1,120 +1,122 @@
-import { CATEGORIES, STATUSES, createReport, filterReports, nextStatus, summarizeReports, validateReport } from "./core.mjs";
-
-const STORAGE_KEY = "pulsomx-reports-v1";
-const THEME_KEY = "pulsomx-theme";
-// Estos registros son demostrativos y se identifican así en cada tarjeta.
-const DEMO_REPORTS = [
-  { id: "demo-1", title: "Luminaria apagada junto al parque", category: "Alumbrado", zone: "Centro", description: "La luminaria de la esquina lleva varias noches apagada. La referencia es el acceso principal del parque.", status: "En seguimiento", createdAt: "2026-11-16T18:20:00.000Z", demo: true },
-  { id: "demo-2", title: "Bache en avenida principal", category: "Baches", zone: "Las Torres", description: "Hay un bache visible en el carril derecho, cerca de la parada de transporte. Se solicita revisión preventiva.", status: "Pendiente", createdAt: "2026-11-17T14:05:00.000Z", demo: true },
-  { id: "demo-3", title: "Acumulación de basura retirada", category: "Limpieza", zone: "San Miguel", description: "El punto de acumulación cercano al mercado ya fue atendido. El registro permanece como ejemplo de seguimiento.", status: "Resuelto", createdAt: "2026-11-15T09:10:00.000Z", demo: true }
-];
-
-const $ = (selector) => document.querySelector(selector);
+import { CATEGORIES, STATUSES, nextStatus, validateReport } from './core.mjs';
+import { request, csrf } from './api.mjs';
+import { setupTheme } from './theme.mjs';
+setupTheme();
+const $ = selector => document.querySelector(selector);
 const elements = {
-  list: $("#reports-list"), empty: $("#empty-state"), count: $("#results-count"), search: $("#search-input"),
-  categoryFilter: $("#category-filter"), statusFilter: $("#status-filter"), form: $("#report-form"),
-  description: $("#description"), descriptionCount: $("#description-count"), formStatus: $("#form-status")
+  list: $('#reports-list'), empty: $('#empty-state'), count: $('#results-count'), search: $('#search-input'),
+  category: $('#category-filter'), status: $('#status-filter'), form: $('#report-form'),
+  message: $('#app-status'), formStatus: $('#form-status'), size: $('#page-size')
 };
-let reports = loadReports();
-
-function loadReports() {
-  // Si el almacenamiento está dañado, la aplicación vuelve a un estado seguro.
-  try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (!Array.isArray(parsed)) return [...DEMO_REPORTS];
-    return parsed.filter((item) => item && typeof item.id === "string" && CATEGORIES.includes(item.category) && STATUSES.includes(item.status));
-  } catch { return [...DEMO_REPORTS]; }
+let user;
+let page = 1;
+let generation = 0;
+let creating = false;
+let redirecting = false;
+function fail(error, target = elements.message) {
+  if (error.status === 401) {
+    redirecting = true; generation++;
+    $('#contenido').hidden = true; elements.list.replaceChildren();
+    $('#session-controls').hidden = true;
+    location.replace('/login.html');
+  } else { target.textContent = error.message; }
 }
-
-function saveReports() { localStorage.setItem(STORAGE_KEY, JSON.stringify(reports)); }
-function makeElement(tag, text, className) {
-  // textContent evita interpretar como HTML el texto capturado por el usuario.
+function makeElement(tag, value, className) {
   const node = document.createElement(tag);
-  if (text) node.textContent = text;
+  if (value !== undefined) node.textContent = value;
   if (className) node.className = className;
   return node;
 }
-
-function render() {
-  // Un solo render actualiza lista, contador y resumen para conservar consistencia.
-  const filtered = filterReports(reports, { query: elements.search.value, category: elements.categoryFilter.value, status: elements.statusFilter.value });
-  elements.list.replaceChildren();
-  filtered.forEach((report) => elements.list.append(buildCard(report)));
-  elements.empty.hidden = filtered.length !== 0;
-  elements.count.textContent = `${filtered.length} ${filtered.length === 1 ? "reporte encontrado" : "reportes encontrados"}`;
-  const summary = summarizeReports(reports);
-  $("#stat-total").textContent = summary.total;
-  $("#stat-open").textContent = summary.open;
-  $("#stat-progress").textContent = summary.progress;
-  $("#stat-resolved").textContent = summary.resolved;
-}
-
 function buildCard(report) {
-  const card = makeElement("article", "", "report-card");
-  const header = makeElement("div", "", "report-card-header");
-  const title = makeElement("h3", report.title);
-  const statusClass = `status status-${report.status.toLowerCase().replaceAll(" ", "-")}`;
-  header.append(title, makeElement("span", report.status, statusClass));
-  const meta = makeElement("div", "", "report-meta");
-  meta.append(makeElement("span", report.category), makeElement("span", report.zone), makeElement("span", formatDate(report.createdAt)));
-  if (report.demo) meta.append(makeElement("span", "Ejemplo ficticio"));
-  const description = makeElement("p", report.description, "report-description");
-  const actions = makeElement("div", "", "report-actions");
-  actions.append(makeElement("span", `Folio ${report.id.slice(0, 8)}`));
-  if (report.status !== "Resuelto") {
-    const advance = makeElement("button", report.status === "Pendiente" ? "Iniciar seguimiento" : "Marcar resuelto", "small-button");
-    advance.type = "button";
-    advance.addEventListener("click", () => { report.status = nextStatus(report.status); saveReports(); render(); });
-    actions.append(advance);
+  const card = makeElement('article', undefined, 'report-card');
+  const header = makeElement('div', undefined, 'report-card-header');
+  header.append(makeElement('h3', report.title), makeElement('span', report.status, `status status-${report.status.toLowerCase().replaceAll(' ', '-')}`));
+  const meta = makeElement('div', undefined, 'report-meta');
+  const date = new Date(report.createdAt);
+  meta.append(makeElement('span', report.category), makeElement('span', report.zone), makeElement('span', Number.isNaN(date.valueOf()) ? 'Fecha no disponible' : new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' }).format(date)));
+  const actions = makeElement('div', undefined, 'report-actions');
+  actions.append(makeElement('span', `Folio ${report.id.slice(0, 8)}`));
+  if (user.role === 'administrador' && report.status !== 'Resuelto') {
+    const button = makeElement('button', report.status === 'Pendiente' ? 'Iniciar seguimiento' : 'Marcar resuelto', 'small-button');
+    button.type = 'button';
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        await request(`/api/reports/${encodeURIComponent(report.id)}/status`, { method: 'PATCH', body: { status: nextStatus(report.status) } });
+        await load();
+      } catch (error) { fail(error); }
+      finally { button.disabled = false; }
+    });
+    actions.append(button);
   }
-  card.append(header, meta, description, actions);
+  card.append(header, meta, makeElement('p', report.description, 'report-description'), actions);
   return card;
 }
-
-function formatDate(value) {
-  const date = new Date(value);
-  return Number.isNaN(date.valueOf()) ? "Fecha no disponible" : new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" }).format(date);
+async function load() {
+  const version = ++generation;
+  const params = new URLSearchParams({ query: elements.search.value, category: elements.category.value, status: elements.status.value, page: String(page), limit: elements.size.value });
+  elements.message.textContent = 'Cargando reportes…';
+  try {
+    const [result, summary] = await Promise.all([request(`/api/reports?${params}`), request('/api/reports/summary')]);
+    if (version !== generation || redirecting) return;
+    // Defensa de presentación: las categorías y los estados deben pertenecer al core compartido.
+    const items = result.items.filter(item => CATEGORIES.includes(item.category) && STATUSES.includes(item.status));
+    elements.list.replaceChildren(...items.map(buildCard));
+    elements.empty.hidden = items.length !== 0;
+    elements.count.textContent = `${result.total} ${result.total === 1 ? 'reporte encontrado' : 'reportes encontrados'}`;
+    const pages = Math.max(1, Math.ceil(result.total / result.limit));
+    $('#page-info').textContent = `Página ${result.page} de ${pages}`;
+    $('#previous-page').disabled = page <= 1;
+    $('#next-page').disabled = page >= pages;
+    for (const key of ['total', 'open', 'progress', 'resolved']) $(`#stat-${key}`).textContent = String(summary[key]);
+    elements.message.textContent = '';
+  } catch (error) { if (version === generation) fail(error); }
 }
-
-function showErrors(errors) {
-  document.querySelectorAll(".field-error").forEach((node) => { node.textContent = errors[node.dataset.errorFor] ?? ""; });
-}
-
-elements.form.addEventListener("submit", (event) => {
-  event.preventDefault();
+elements.form.addEventListener('submit', async event => {
+  event.preventDefault(); if (creating || !user || redirecting) return;
   const values = Object.fromEntries(new FormData(elements.form));
-  values.privacy = $("#privacy-check").checked;
+  values.privacy = $('#privacy-check').checked;
   const validation = validateReport(values);
-  showErrors(validation.errors);
-  if (!validation.valid) { elements.formStatus.textContent = "Revisa los campos marcados."; return; }
-  reports.unshift(createReport(values));
-  saveReports();
-  elements.form.reset(); elements.descriptionCount.textContent = "0";
-  elements.formStatus.textContent = "Reporte guardado en este navegador.";
-  render();
-  $("#reportes").scrollIntoView({ behavior: "smooth" });
+  document.querySelectorAll('.field-error').forEach(node => { node.textContent = validation.errors[node.dataset.errorFor] ?? ''; });
+  if (!validation.valid) { elements.formStatus.textContent = 'Revisa los campos marcados.'; return; }
+  creating = true;
+  const button = elements.form.querySelector('button[type=submit]'); button.disabled = true;
+  try {
+    await request('/api/reports', { method: 'POST', body: values });
+    elements.form.reset(); $('#description-count').textContent = '0';
+    elements.formStatus.textContent = 'Reporte guardado en el servidor.';
+    page = 1; await load();
+  } catch (error) { fail(error, elements.formStatus); }
+  finally { creating = false; button.disabled = false; }
 });
-
-[elements.search, elements.categoryFilter, elements.statusFilter].forEach((control) => control.addEventListener("input", render));
-elements.description.addEventListener("input", () => { elements.descriptionCount.textContent = String(elements.description.value.length); });
-
-$("#export-button").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(reports, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url; link.download = `pulsomx-reportes-${new Date().toISOString().slice(0, 10)}.json`; link.click();
-  URL.revokeObjectURL(url);
+[elements.search, elements.category, elements.status, elements.size].forEach(control => control.addEventListener('input', () => { page = 1; void load(); }));
+$('#previous-page').addEventListener('click', () => { if (page > 1) { page--; void load(); } });
+$('#next-page').addEventListener('click', () => { page++; void load(); });
+$('#description').addEventListener('input', () => { $('#description-count').textContent = String($('#description').value.length); });
+$('#export-button').addEventListener('click', async event => {
+  const button = event.currentTarget; button.disabled = true;
+  try {
+    const blob = await request('/api/reports/export', { download: true });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a'); link.href = url; link.download = 'pulsomx-reportes.json';
+    link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) { fail(error); }
+  finally { button.disabled = false; }
 });
-
-$("#reset-button").addEventListener("click", () => {
-  // La confirmación previene el borrado accidental de los datos locales.
-  if (!window.confirm("¿Quieres borrar los cambios locales y volver a los tres ejemplos?")) return;
-  reports = [...DEMO_REPORTS]; saveReports(); render();
+$('#logout-button').addEventListener('click', async event => {
+  const button = event.currentTarget; button.disabled = true;
+  try { await request('/api/auth/logout', { method: 'POST' }); location.replace('/login.html'); }
+  catch (error) { fail(error); button.disabled = false; }
 });
-
-$("#theme-toggle").addEventListener("click", () => {
-  document.body.classList.toggle("dark");
-  localStorage.setItem(THEME_KEY, document.body.classList.contains("dark") ? "dark" : "light");
-});
-if (localStorage.getItem(THEME_KEY) === "dark") document.body.classList.add("dark");
-render();
+async function start() {
+  try {
+    user = await request('/api/auth/me');
+    await csrf(); // Cada documento obtiene su propio token actual, independiente del login.
+    $('#session-role').textContent = user.role;
+    $('#session-controls').hidden = false;
+    $('#export-button').hidden = user.role !== 'administrador';
+    $('#contenido').hidden = false;
+    await load();
+  } catch (error) { fail(error, $('#startup-status')); }
+}
+void start();

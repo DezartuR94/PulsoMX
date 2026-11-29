@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PulsoMX | Iniciar sesión</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header"><div class="shell header-row">
+    <a class="brand" href="login.html"><span class="brand-mark" aria-hidden="true">P</span><span>PulsoMX</span></a>
+    <button id="theme-toggle" class="icon-button" type="button" aria-label="Cambiar tema">◐</button>
+  </div></header>
+  <main id="contenido" class="shell login-section">
+    <div><p class="eyebrow">Proyecto académico</p><h1>Tu comunidad, en seguimiento</h1>
+      <p>Inicia sesión con tu alias ficticio. No hay registro público ni contraseñas predeterminadas.</p>
+      <aside class="privacy-note"><strong>Datos ficticios, acceso protegido</strong><p>El servidor guarda cuentas, sesiones y reportes en SQLite. Ambos roles consultan los reportes comunitarios; solo administración cambia estados y exporta. No incluyas datos personales. No usamos analítica externa.</p></aside>
+    </div>
+    <form id="login-form">
+      <h2>Iniciar sesión</h2>
+      <label>Alias ficticio<input id="alias" name="alias" autocomplete="username" required maxlength="30" minlength="3" pattern="[a-zA-Z0-9_-]+" autocapitalize="none" spellcheck="false"></label>
+      <label>Contraseña<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+      <button id="login-button" class="button primary" type="submit">Entrar</button>
+      <p id="login-status" class="form-status" role="status">Inicia sesión. Si tu sesión expiró, vuelve a ingresar.</p>
+    </form>
+  </main>
+  <footer><div class="shell footer-row"><p>PulsoMX · Demostración académica · Solo datos ficticios</p></div></footer>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>
