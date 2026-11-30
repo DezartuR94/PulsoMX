@@ -63,6 +63,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 .report-card-header { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
 .report-card h3 { font-size: 1.3rem; line-height: 1.25; }
 .report-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 16px; color: var(--muted); font-size: .9rem; }
+.report-meta span { overflow-wrap: anywhere; }
 .report-description { color: var(--muted); }
 .report-actions { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-top: auto; padding-top: 18px; }
 .status { flex: 0 0 auto; padding: 5px 9px; border-radius: 100px; font-size: .76rem; font-weight: 800; }

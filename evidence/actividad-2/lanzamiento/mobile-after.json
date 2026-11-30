@@ -1,0 +1,203 @@
+{
+  "input": {
+    "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "category": "Alumbrado",
+    "zone": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+    "description": "Descripción general ficticia.",
+    "privacy": true
+  },
+  "simulation": "Chrome mobile emulation; no physical device or real participants",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "clientWidth": 390,
+    "visualWidth": 390,
+    "screenWidth": 390,
+    "touchPoints": 1
+  },
+  "documentWidth": 390,
+  "grid": {
+    "left": 20,
+    "right": 370,
+    "width": 350,
+    "clientWidth": 350,
+    "scrollWidth": 350,
+    "overflowX": "visible",
+    "overflowWrap": "normal",
+    "minWidth": "0px",
+    "textOverflow": "clip"
+  },
+  "card": {
+    "left": 20,
+    "right": 370,
+    "width": 350,
+    "clientWidth": 348,
+    "scrollWidth": 348,
+    "overflowX": "visible",
+    "overflowWrap": "normal",
+    "minWidth": "auto",
+    "textOverflow": "clip"
+  },
+  "texts": [
+    {
+      "text": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "left": 45,
+      "right": 345,
+      "width": 300,
+      "clientWidth": 300,
+      "scrollWidth": 300,
+      "overflowX": "visible",
+      "overflowWrap": "anywhere",
+      "minWidth": "auto",
+      "textOverflow": "clip",
+      "rects": [
+        {
+          "left": 45,
+          "right": 342.328125,
+          "width": 297.328125
+        },
+        {
+          "left": 45,
+          "right": 342.328125,
+          "width": 297.328125
+        },
+        {
+          "left": 45,
+          "right": 342.328125,
+          "width": 297.328125
+        },
+        {
+          "left": 45,
+          "right": 57.9375,
+          "width": 12.9375
+        }
+      ],
+      "notClippedOrHidden": true
+    },
+    {
+      "text": "Pendiente",
+      "left": 45,
+      "right": 125.875,
+      "width": 80.875,
+      "clientWidth": 81,
+      "scrollWidth": 81,
+      "overflowX": "visible",
+      "overflowWrap": "normal",
+      "minWidth": "auto",
+      "textOverflow": "clip",
+      "rects": [
+        {
+          "left": 54,
+          "right": 116.875,
+          "width": 62.875
+        }
+      ],
+      "notClippedOrHidden": true
+    },
+    {
+      "text": "Alumbrado",
+      "left": 45,
+      "right": 117.265625,
+      "width": 72.265625,
+      "clientWidth": 72,
+      "scrollWidth": 72,
+      "overflowX": "visible",
+      "overflowWrap": "anywhere",
+      "minWidth": "auto",
+      "textOverflow": "clip",
+      "rects": [
+        {
+          "left": 45,
+          "right": 117.265625,
+          "width": 72.265625
+        }
+      ],
+      "notClippedOrHidden": true
+    },
+    {
+      "text": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+      "left": 45,
+      "right": 345,
+      "width": 300,
+      "clientWidth": 300,
+      "scrollWidth": 300,
+      "overflowX": "visible",
+      "overflowWrap": "anywhere",
+      "minWidth": "auto",
+      "textOverflow": "clip",
+      "rects": [
+        {
+          "left": 45,
+          "right": 344.03125,
+          "width": 299.03125
+        },
+        {
+          "left": 45,
+          "right": 213.203125,
+          "width": 168.203125
+        }
+      ],
+      "notClippedOrHidden": true
+    },
+    {
+      "text": "29 nov 2026",
+      "left": 45,
+      "right": 129.015625,
+      "width": 84.015625,
+      "clientWidth": 84,
+      "scrollWidth": 84,
+      "overflowX": "visible",
+      "overflowWrap": "anywhere",
+      "minWidth": "auto",
+      "textOverflow": "clip",
+      "rects": [
+        {
+          "left": 45,
+          "right": 129.015625,
+          "width": 84.015625
+        }
+      ],
+      "notClippedOrHidden": true
+    },
+    {
+      "text": "Descripción general ficticia.",
+      "left": 45,
+      "right": 345,
+      "width": 300,
+      "clientWidth": 300,
+      "scrollWidth": 300,
+      "overflowX": "visible",
+      "overflowWrap": "anywhere",
+      "minWidth": "auto",
+      "textOverflow": "clip",
+      "rects": [
+        {
+          "left": 45,
+          "right": 245.984375,
+          "width": 200.984375
+        }
+      ],
+      "notClippedOrHidden": true
+    },
+    {
+      "text": "Folio 2b4547be",
+      "left": 45,
+      "right": 159.234375,
+      "width": 114.234375,
+      "clientWidth": 114,
+      "scrollWidth": 114,
+      "overflowX": "visible",
+      "overflowWrap": "normal",
+      "minWidth": "auto",
+      "textOverflow": "clip",
+      "rects": [
+        {
+          "left": 45,
+          "right": 159.234375,
+          "width": 114.234375
+        }
+      ],
+      "notClippedOrHidden": true
+    }
+  ]
+}

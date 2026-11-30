@@ -1,6 +1,6 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { launchBrowser } from '../../scripts/test-frontend-browser.mjs';
 import { fixture, ready, text, valid, fillReport, state } from './support.mjs';
 let browser;
@@ -186,15 +186,78 @@ test('S4/S6 escritorio/móvil, tema persistente y legacy intacto sin credenciale
   assert.deepEqual(await f.page.evaluate(() => ({ ...localStorage })), { 'pulsomx-reports-v1': 'legacy-sintético-intacto', 'pulsomx-theme': 'dark' });
   assert.deepEqual(await f.page.evaluate(() => ({ ...sessionStorage })), {});
   assert.equal(await f.page.evaluate(() => window.__legacyReads), 0);
-  mkdirSync('evidence/actividad-2/frontend/screenshots', { recursive: true });
+  mkdirSync('evidence/actividad-2/lanzamiento/regression-screenshots', { recursive: true });
   for (const [label, width, height] of [['desktop', 1280, 900], ['mobile', 390, 844]]) {
     await f.page.setViewportSize({ width, height });
     assert.ok(await f.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await f.page.screenshot({ path: `evidence/actividad-2/frontend/screenshots/${label}-dark.png` });
+    await f.page.screenshot({ path: `evidence/actividad-2/lanzamiento/regression-screenshots/${label}-dark.png` });
   }
   await f.page.locator('#theme-toggle').click(); await f.page.reload(); await ready(f.page);
   assert.equal(await f.page.locator('body').evaluate(n => n.classList.contains('dark')), false);
   assert.equal(await f.page.evaluate(() => localStorage.getItem('pulsomx-reports-v1')), 'legacy-sintético-intacto');
+});
+
+test('S2 lanzamiento móvil: título70 y zona50 sin espacios caben sin recortar texto', async t => {
+  const phase = process.env.PULSOMX_LAUNCH_EVIDENCE;
+  if (phase !== undefined && !['before', 'after'].includes(phase)) throw new Error('Fase de evidencia no válida.');
+  if (phase && ['json', 'png'].some(ext => existsSync(`evidence/actividad-2/lanzamiento/mobile-${phase}.${ext}`))) {
+    throw new Error('La evidencia de esta fase ya existe; no se sobrescribe.');
+  }
+  const f = await fixture(t, { newContext: options => browser.newContext({
+    ...options, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
+  }) });
+  const input = { ...valid, title: 'T'.repeat(70), zone: 'Z'.repeat(50) };
+  await f.login(); await f.page.goto(f.base); await ready(f.page);
+  await fillReport(f.page, input);
+  await f.page.locator('#report-form button[type=submit]').click();
+  await text(f.page, '#form-status', 'Reporte guardado');
+  await text(f.page, '.report-card h3', input.title);
+  const stored = (await f.api('/api/reports')).data;
+  assert.equal(stored.total, 1);
+  assert.equal(stored.items[0].title, input.title);
+  assert.equal(stored.items[0].zone, input.zone);
+  await text(f.page, '#stat-total', '1');
+  await f.page.locator('#reportes').evaluate(node => window.scrollTo({ top: node.offsetTop, behavior: 'instant' }));
+  const metrics = await f.page.evaluate(() => {
+    const box = node => {
+      const rect = node.getBoundingClientRect(); const style = getComputedStyle(node);
+      return { left: rect.left, right: rect.right, width: rect.width, clientWidth: node.clientWidth,
+        scrollWidth: node.scrollWidth, overflowX: style.overflowX, overflowWrap: style.overflowWrap,
+        minWidth: style.minWidth, textOverflow: style.textOverflow };
+    };
+    const card = document.querySelector('.report-card');
+    const texts = [...card.querySelectorAll('h3, .report-meta span, .report-description, .status, .report-actions span')].map(node => {
+      const range = document.createRange(); range.selectNodeContents(node);
+      const rects = [...range.getClientRects()].map(r => ({ left: r.left, right: r.right, width: r.width }));
+      let visible = true;
+      for (let ancestor = node; ancestor; ancestor = ancestor.parentElement) {
+        const style = getComputedStyle(ancestor);
+        if (['hidden', 'clip'].includes(style.overflowX) || style.textOverflow === 'ellipsis' || style.display === 'none' || style.visibility === 'hidden') visible = false;
+      }
+      return { text: node.textContent, ...box(node), rects, notClippedOrHidden: visible };
+    });
+    return { simulation: 'Chrome mobile emulation; no physical device or real participants',
+      viewport: { width: innerWidth, height: innerHeight, clientWidth: document.documentElement.clientWidth,
+        visualWidth: visualViewport.width, screenWidth: screen.width, touchPoints: navigator.maxTouchPoints },
+      documentWidth: document.documentElement.scrollWidth, grid: box(document.querySelector('.reports-grid')),
+      card: box(card), texts };
+  });
+  if (phase) {
+    const directory = 'evidence/actividad-2/lanzamiento';
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(`${directory}/mobile-${phase}.json`, JSON.stringify({ input, ...metrics }, null, 2) + '\n', { flag: 'wx' });
+    await f.page.screenshot({ path: `${directory}/mobile-${phase}.png` });
+  }
+  assert.equal(await f.page.locator('.report-card h3').textContent(), input.title);
+  assert.equal(await f.page.locator('.report-meta span').nth(1).textContent(), input.zone);
+  assert.equal(metrics.viewport.clientWidth, 390);
+  assert.ok(metrics.documentWidth <= 390, `document width ${metrics.documentWidth} exceeds viewport 390`);
+  assert.ok(metrics.card.left >= 0 && metrics.card.right <= 390, 'card fits viewport');
+  for (const item of metrics.texts) {
+    assert.ok(item.notClippedOrHidden, 'report text is not clipped or hidden');
+    assert.ok(item.scrollWidth <= item.clientWidth + 1, 'text fits its box');
+    assert.ok(item.rects.every(r => r.left >= 0 && r.right <= 390 && r.left >= metrics.card.left && r.right <= metrics.card.right), 'all text lines fit card and viewport');
+  }
 });
 
 test('S4 respuestas antiguas de filtros no reemplazan la consulta nueva', async t => {

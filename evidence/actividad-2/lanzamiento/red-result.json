@@ -1,0 +1,7 @@
+{
+  "command": "PULSOMX_BROWSER_CHANNEL=chrome PULSOMX_LAUNCH_EVIDENCE=before node --test --test-concurrency=1 \"--test-name-pattern=S2 lanzamiento móvil:\" tests/frontend/browser.test.mjs",
+  "exitCode": 1,
+  "signal": null,
+  "error": null,
+  "scope": "one focused browser regression; not full suite"
+}

@@ -1,0 +1,32 @@
+{
+  "command": "PULSOMX_BROWSER_CHANNEL=chrome node evidence/actividad-2/lanzamiento/visual.mjs",
+  "exitCode": 0,
+  "sources": [
+    "mobile-before.png",
+    "mobile-after-focused.png"
+  ],
+  "originalGreenCapture": "mobile-after.png",
+  "composition": {
+    "width": 840,
+    "height": 1000,
+    "sourceWidth": 390,
+    "sourceHeight": 844,
+    "scale": 1,
+    "crop": null
+  },
+  "alignment": "New after-only fixture with original input, mobile flags and light theme; scroll card top to 289px as in original before image. No CSS injection or old CSS recreation.",
+  "focused": {
+    "viewportWidth": 390,
+    "documentWidth": 390,
+    "card": {
+      "left": 20,
+      "top": 288.703125,
+      "width": 350,
+      "right": 370
+    },
+    "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "zone": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+    "dark": false,
+    "touchPoints": 1
+  }
+}
