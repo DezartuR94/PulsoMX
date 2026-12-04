@@ -1,0 +1,54 @@
+{
+  "scope": "Despliegue académico local; no producción pública",
+  "sourceCommit": "83c5de6c60d0ba128d4a03ff4976979a09761fe1",
+  "operationExitCode": 0,
+  "operationElapsedSecondsObserved": 59,
+  "passed": true,
+  "manualService": {
+    "project": "pulsomx-docker-local",
+    "service": "pulsomx",
+    "health": "healthy",
+    "uid": 1000,
+    "host": "127.0.0.1",
+    "port": 3001,
+    "existingVolumePreserved": true,
+    "secretEqualityCheckedInMemoryOnly": true,
+    "usersBeforeAndAfter": 2,
+    "reportsBeforeAndAfter": 1,
+    "completeBusinessRowDigestsEqual": true,
+    "schemaDigestEqual": true,
+    "sqliteIntegrity": "ok",
+    "existingAccountLoginPerformed": false,
+    "existingBusinessDataWritten": false
+  },
+  "images": {
+    "previousRetained": "sha256:c3b5b2946f4752afe5d3497c12a6ff7762028d8f2ecde72367a183bb42197a25",
+    "candidate": "sha256:bf084797eaf7cdf29136dfabd26baa8ba4505db2569505ec58bca0abe9beda86"
+  },
+  "isolatedDrill": {
+    "syntheticUsers": 2,
+    "syntheticReports": 2,
+    "separateVolumes": 3,
+    "consistentBackup": true,
+    "restoreIntegrityAndBusinessDigestsEqual": true,
+    "sessionsPreservedAfterRestore": true,
+    "previousImageRollbackAndReturn": true,
+    "citizenAndAdministratorFlows": true,
+    "studentDatabaseCopied": false,
+    "fixtureContainersStopped": true,
+    "volumesRetained": true
+  },
+  "http": {
+    "health": 200,
+    "unauthenticatedReports": 401,
+    "privatePaths": 404,
+    "servedAgeModuleMatchesSource": true
+  },
+  "independentVerification": {
+    "passed": true,
+    "currentManualFingerprintObserved": true,
+    "threeSyntheticVolumeFingerprintsObserved": true,
+    "httpAndModuleIdentityObserved": true,
+    "secretEqualityAndRollbackExecution": "Evidencia recibida de la ejecución revisada, no repetida"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "stage": "complete",
+  "actualCandidateHTTP": true,
+  "syntheticOnly": true,
+  "apiMocking": false,
+  "browserClockOnly": "UTC: today then five calendar days later",
+  "statusesPreserved": [
+    "Resuelto",
+    "En seguimiento"
+  ],
+  "createdAtUnchanged": true,
+  "noHorizontalOverflow": true,
+  "screenshots": [
+    "desktop.png",
+    "mobile.png"
+  ]
+}
