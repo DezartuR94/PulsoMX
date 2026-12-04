@@ -29,6 +29,13 @@ const categories = {
   'tls-error': /CERT_HAS_EXPIRED|UNABLE_TO_VERIFY_LEAF_SIGNATURE|SELF_SIGNED_CERT|certificate verify failed/i,
   'download-start': /Downloading (?:Chromium|Chrome for Testing|Chrome Headless Shell|FFmpeg)/i,
   'download-error': /Download failure|Failed to download|Download failed/i,
+  // Symptom categories only: raw Playwright/Chrome messages remain private.
+  // A launch timeout is not the outer runCheck deadline (timedOut).
+  'browser-launch-timeout': /browserType\.launch: Timeout \d+ms exceeded\./,
+  'browser-executable-missing': /browserType\.launch: (?:Executable doesn't exist at|Chromium distribution 'chrome' is not found at)/,
+  'browser-sandbox-error': /No usable sandbox!|Failed to move to new namespace:/,
+  'browser-shared-library-error': /error while loading shared libraries:/,
+  'browser-target-closed': /browserType\.launch: Target page, context or browser has been closed/,
 };
 const knownEvents = [...Object.keys(categories), 'browser-version-invalid'];
 const keys = (value, expected) => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).sort().join(',') === expected.split(',').sort().join(',');
@@ -73,7 +80,7 @@ export function runBrowserChecks({ root = '.cache/pulsomx-ci', localChrome = fal
       exitCode: summary.exitCode, durationMs: summary.durationMs, budgetMs, allocatedMs,
       elapsedMs: Math.ceil(now() - start), timedOut,
       stdout: stdout.facts, stderr: stderr.facts,
-      events: [...Object.keys(categories).filter(event => categories[event].test(text)), ...(invalidVersion ? ['browser-version-invalid'] : [])].sort(),
+      events: [...Object.keys(categories).filter(event => (!event.startsWith('browser-') || (hostedChrome && probe)) && categories[event].test(text)), ...(invalidVersion ? ['browser-version-invalid'] : [])].sort(),
     };
     validateDiagnostic(diagnostic);
     writeFileSync(`${root}/diagnostics/${check}.json`, JSON.stringify(diagnostic, null, 2) + '\n', { flag: 'wx', mode: 0o600 });

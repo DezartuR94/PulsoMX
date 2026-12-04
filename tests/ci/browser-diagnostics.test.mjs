@@ -90,6 +90,55 @@ test('unknown installer output stays private; capped streams and download failur
   assert.equal(d.stdout.bytes, 1048576); assert.equal(d.stdout.truncated, true);
   assert.doesNotMatch(JSON.stringify(d), /unknown-secret|private.invalid/);
 }));
+test('hosted probe failures publish only fixed browser categories without changing exits or gates', async t => {
+  const cases = [
+    ['browser-launch-timeout', 'browserType.launch: Timeout 15000ms exceeded.'],
+    ['browser-executable-missing', "browserType.launch: Chromium distribution 'chrome' is not found at /private/synthetic/chrome"],
+    ['browser-executable-missing', "browserType.launch: Executable doesn't exist at /private/synthetic/chrome"],
+    ['browser-sandbox-error', 'No usable sandbox!'],
+    ['browser-sandbox-error', 'Failed to move to new namespace: Operation not permitted'],
+    ['browser-shared-library-error', '/private/synthetic/chrome: error while loading shared libraries: libSynthetic.so: cannot open shared object file'],
+    ['browser-target-closed', 'browserType.launch: Target page, context or browser has been closed'],
+    [null, 'unknown synthetic-private browser failure'],
+  ];
+  for (const [event, message] of cases) await t.test(event ?? 'unknown output remains private', () => fixture(dir => {
+    const calls = [];
+    const run = fakeRun(dir, calls, { fail: 'browser-provision' });
+    const env = { CI: 'true', GITHUB_ACTIONS: 'true', PULSOMX_CI_BROWSER_CHANNEL: 'chrome' };
+    const results = api.runBrowserChecks({ root: dir, env, now: () => 0, run: (name, executable, args, options) => {
+      const result = run(name, executable, args, options);
+      if (name === 'browser-provision') {
+        writeFileSync(join(options.directory, `${name}.stdout.log`), '');
+        writeFileSync(join(options.directory, `${name}.stderr.log`), message + '\nCookie: synthetic-secret\n');
+      }
+      return result;
+    } });
+    assert.deepEqual(results.map(r => r.exitCode), [0, 23]);
+    assert.equal(calls.length, 2); assert.equal(calls[1].timeout, 600000);
+    assert.equal(deliveryAllowed(results, requiredChecks), false);
+    const diagnostic = api.validateDiagnostics(dir, { remoteOnly: true })[1];
+    assert.deepEqual(diagnostic.events, event ? [event] : []);
+    assert.equal(diagnostic.status, 'failed'); assert.equal(diagnostic.exitCode, 23);
+    assert.equal(diagnostic.browserVersion, null); assert.equal(diagnostic.timedOut, false);
+    assert.deepEqual(diagnostic.stdout, { bytes: 0, truncated: false });
+    assert.deepEqual(diagnostic.stderr, { bytes: Buffer.byteLength(message + '\nCookie: synthetic-secret\n'), truncated: false });
+    assert.equal(readFileSync(join(dir, 'private/browser-provision.stderr.log'), 'utf8'), message + '\nCookie: synthetic-secret\n');
+    assert.doesNotMatch(JSON.stringify(diagnostic), /synthetic|private|Cookie|libSynthetic|Operation not permitted/);
+  }));
+});
+test('new browser symptoms do not change default installer or system-dependency events', () => {
+  for (const env of [{}, { CI: 'true', GITHUB_ACTIONS: 'true', PULSOMX_CI_BROWSER_CHANNEL: 'chrome' }]) fixture(dir => {
+    const run = fakeRun(dir, []);
+    api.runBrowserChecks({ root: dir, env, now: () => 0, run: (name, executable, args, options) => {
+      const result = run(name, executable, args, options);
+      writeFileSync(join(options.directory, `${name}.stderr.log`), 'browserType.launch: Timeout 15000ms exceeded.');
+      return result;
+    } });
+    const diagnostics = api.validateDiagnostics(dir);
+    assert.deepEqual(diagnostics[0].events, ['download-start']);
+    if (!env.CI) assert.deepEqual(diagnostics[1].events, ['download-start']);
+  });
+});
 test('local probe is labeled non-Linux and cannot bypass CI install gates', () => fixture(dir => {
   const calls = []; const env = { ...process.env }; delete env.CI; delete env.PULSOMX_CI_BROWSER_CHANNEL;
   const originalCI = process.env.CI;
@@ -207,6 +256,27 @@ test('public hosted pipeline maps frontend channel, validates probe and never do
   assert.ok(summaries.every(s => Object.keys(s).sort().join(',') === 'command,durationMs,exitCode'));
   assert.equal(api.validateDiagnostics(join(dir, '.cache/pulsomx-ci'), { remoteOnly: true })[1].browserVersion, '158.0.8127.99');
   assert.equal(existsSync(join(dir, '.cache/pulsomx-ci/delivery')), false);
+}));
+test('public hosted probe failure categorizes private stderr without changing public streams or exit', () => fixture(dir => {
+  mkdirSync(join(dir, 'bin')); mkdirSync(join(dir, 'scripts'));
+  mkdirSync(join(dir, 'tests/ci'), { recursive: true }); mkdirSync(join(dir, 'tests/performance'), { recursive: true });
+  const message = 'browserType.launch: Timeout 15000ms exceeded.\nCookie: synthetic-private\n';
+  writeFileSync(join(dir, 'scripts/test-frontend-browser.mjs'), `console.error(${JSON.stringify(message.trim())});process.exit(23);`);
+  for (const name of ['npm', 'npx']) {
+    writeFileSync(join(dir, 'bin', name), `#!${process.execPath}\nprocess.exit(0);\n`);
+    chmodSync(join(dir, 'bin', name), 0o700);
+  }
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../scripts/ci/pipeline.mjs', import.meta.url))], { cwd: dir, env: { ...process.env, ...hostedEnv, PATH: `${dir}/bin:${process.env.PATH}` }, encoding: 'utf8', timeout: 3000 });
+  assert.equal(result.status, 23); assert.equal(result.stderr, '');
+  const summaries = result.stdout.trim().split('\n').map(JSON.parse);
+  assert.deepEqual(summaries.map(({ command, exitCode }) => [command, exitCode]), [['install', 0], ['backend', 0], ['browser-dependencies', 0], ['browser-provision', 23]]);
+  assert.ok(summaries.every(s => Object.keys(s).sort().join(',') === 'command,durationMs,exitCode'));
+  assert.doesNotMatch(result.stdout, /Timeout|Cookie|synthetic-private/);
+  const root = join(dir, '.cache/pulsomx-ci');
+  const d = api.validateDiagnostics(root, { remoteOnly: true })[1];
+  assert.deepEqual(d.events, ['browser-launch-timeout']); assert.equal(d.timedOut, false);
+  assert.equal(readFileSync(join(root, 'private/browser-provision.stderr.log'), 'utf8'), message);
+  assert.equal(existsSync(join(root, 'delivery')), false);
 }));
 test('public invalid hosted flag rejects before creating state and workflow selects the explicit strategy', () => fixture(dir => {
   const result = spawnSync(process.execPath, [fileURLToPath(new URL('../../scripts/ci/pipeline.mjs', import.meta.url))], { cwd: dir, env: { ...process.env, ...hostedEnv, PULSOMX_CI_BROWSER_CHANNEL: 'unsafe' }, encoding: 'utf8', timeout: 1000 });
