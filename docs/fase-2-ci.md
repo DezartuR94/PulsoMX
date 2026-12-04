@@ -1,6 +1,8 @@
 # Fase 2 · T1: diagnóstico de Chrome en CI
 
-## Estado: candidato diagnóstico, no corrección de Chrome
+## Estado: diagnóstico aprobado en CI, causa histórica desconocida
+
+El [run 47266994034](https://github.com/DezartuR94/PulsoMX/actions/runs/47266994034) terminó **SUCCESS** en el SHA exacto `3d9a2bd8c8467051aea19781c49cfc3ac23386d9`, con todos los gates aprobados. El fallo anterior **no se reprodujo** y su stderr privado no es recuperable mediante las fuentes públicas: no se identificó causa histórica ni se acredita una reparación de Chrome. El cambio solo añade cinco categorías diagnósticas seguras, sin modificar sandbox, navegador o timeouts. Este run no valida los cambios posteriores ni el futuro SHA final de `main`; exigir su propia aprobación. Ver [entrega consolidada](fase-2-entrega-final.md).
 
 La ejecución [46551661536](https://github.com/DezartuR94/PulsoMX/actions/runs/46551661536), del commit `b8f6a7b84b6351147599480706e2d63da8053303`, terminó en fallo. La consulta de metadatos, logs públicos y el artefacto `pulsomx-browser-diagnostics` permite afirmar:
 
@@ -38,4 +40,9 @@ node --test tests/ci/browser-diagnostics.test.mjs tests/ci/pipeline.test.mjs
 
 Las pruebas cubren cada categoría, salida desconocida, privacidad, conservación de stderr privado, códigos de salida, presupuesto, validador y ausencia de entrega por el pipeline público. También conservan los eventos anteriores del instalador y de dependencias del sistema. Los registros exactos de RED/GREEN y comparación diferencial se conservan privadamente en `evidence/fase-2/ci/`; deben revisarse antes de seleccionar evidencias publicables.
 
-El padre puede entregar **un único candidato diagnóstico** y observar su ejecución nueva. No se lanzó un retry remoto. Si aparecen categorías, deberán guiar una corrección mínima con regresión; si siguen vacías, la causa continuará sin recuperarse. Este documento no declara S2 terminado: faltan causa probada, corrección y aprobación del candidato final. T2–T6 y las operaciones Docker/datos quedan fuera de T1.
+La entrega diagnóstica ya fue observada en el run SUCCESS citado. RED/GREEN: 40 resultados finales aprobados; revisión independiente de esos 40 y probes complementarios, sin sumarlos al inventario de suites. No se conserva evidencia pública suficiente para probar causa o corrección del fallo original: S2 solo queda satisfecho en su parte diagnóstica/operativa, no causal. Si reaparece, las categorías podrán guiar investigación sin convertir síntomas en causa. T2–T6 y Docker/datos no forman parte de esa ejecución T1. Los raw en `evidence/fase-2/ci/` son LOCAL ONLY; consultar el [índice público y alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales).
+
+## Key Learnings
+
+- Un pipeline posterior aprobado no prueba por qué falló el anterior.
+- La clasificación de síntomas preserva privacidad sin sustituir una causa demostrada.

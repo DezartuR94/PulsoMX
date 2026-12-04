@@ -1,3 +1,5 @@
+> **Antecedente histórico.** Estado y resultados originales de esta etapa, no del cierre actual. Consultar la [entrega consolidada de Fase 2](fase-2-entrega-final.md).
+
 # Actividad 2 · Acceso local seguro con sesiones
 
 **Entrega aceptada con salvedad histórica de TDD.** La [cronología por prueba](actividad-2-cronologia-tdd.md) distingue los ciclos RED/GREEN observados, el refactor y los siete casos suplementarios posteriores. La aceptación no implica TDD completo. El estudiante pausa el desarrollo para verificar manualmente y recopilar capturas; no se autoriza todavía la API de reportes.
@@ -100,7 +102,7 @@ node scripts/check-auth-differential.mjs
 node scripts/check-auth-baseline.mjs
 ```
 
-Resultados y comandos reales: [índice de evidencia](../evidence/actividad-2/auth/README.md). El recorder conserva argv, exit real, stdout y stderr separados, Node y solo `NODE_ENV`; nunca vuelca todo el entorno. Los snapshots RED son texto con manifiestos SHA-256, sin bases, claves, credenciales, cookies ni tokens generados. No dependen de git HEAD (que todavía solo representa el frontend anterior).
+Resultados y comandos reales: índice de evidencia (LOCAL ONLY: `evidence/actividad-2/auth/README.md`; [alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)). El recorder conserva argv, exit real, stdout y stderr separados, Node y solo `NODE_ENV`; nunca vuelca todo el entorno. Los snapshots RED son texto con manifiestos SHA-256, sin bases, claves, credenciales, cookies ni tokens generados. No dependen de git HEAD (que todavía solo representa el frontend anterior).
 
 La comparación diferencial usa los archivos respaldados anteriores, no git: estados/cuerpos/cookies de health, cinco archivos públicos, rutas privadas, otros POST y seis PORT inválidos se conservan. El único cambio esperado en los probes anteriores es POST login 404 → 403; las cabeceras Helmet son un cambio intencional comprobado aparte. La regresión original corre en copia aislada y dirige solo los resultados nuevos al área auth.
 

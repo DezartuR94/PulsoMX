@@ -1,3 +1,5 @@
+> **Antecedente histórico.** Estado y resultados originales de esta etapa, no del cierre actual. Consultar la [entrega consolidada de Fase 2](fase-2-entrega-final.md).
+
 # PulsoMX con Docker: despliegue HTTP local verificado
 
 **Actividad Docker completada (T1–T4).** El padre construyó y ejecutó la imagen, verificó autenticación y persistencia tras recrear el contenedor, y obtuvo 256 pruebas de regresión y 10 pruebas Docker aprobadas. La verificación independiente T3 fue PASS, incluida la CLI interactiva real sin eco de contraseña. Es una demostración local, **no un despliegue de producción**.
@@ -65,10 +67,10 @@ Health debe responder `200 {"status":"ok"}`; el script termina con salida 0 cuan
 
 ## Resultados y ubicación exacta de evidencias
 
-Todo está en [`evidence/actividad-2/docker/`](../evidence/actividad-2/docker/README.md):
+Todo está en LOCAL ONLY: `evidence/actividad-2/docker/README.md` ([alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)):
 
-- [Verificación final directa](../evidence/actividad-2/docker/verificacion-final.md): imagen/digest/versiones, build, salud, permisos, persistencia, recursos, archivos y doce entregables.
-- [Verificación independiente recibida](../evidence/actividad-2/docker/verificacion-recibida.md): T3 PASS, CLI por PTY y controles complementarios atribuidos.
+- Verificación final directa (LOCAL ONLY: `evidence/actividad-2/docker/verificacion-final.md`; [alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)): imagen/digest/versiones, build, salud, permisos, persistencia, recursos, archivos y doce entregables.
+- Verificación independiente recibida (LOCAL ONLY: `evidence/actividad-2/docker/verificacion-recibida.md`; [alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)): T3 PASS, CLI por PTY y controles complementarios atribuidos.
 - `runs/runtime-BBQPfj/result.json`: PASS real del padre; misma sesión y UUID/estado persistentes tras recreate; contenedor detenido.
 - `runs/regression-suite-FYX7wL/`: 244 backend + 12 originales = **256**, cero fallos. `runs/parent-final-focused-ejba15/`: **10/10 Docker** separados (7 deployment + 3 transporte); no se agregaron al conteo global de npm test.
 - `runs/parent-final-preservation-FcVVxS/`: **2012 archivos/respaldos protegidos**; checkers y pruebas anteriores sin cambios. Las diferencias cronológicas aceptadas de etapas previas no se ocultan ni se alteran sus hashes.

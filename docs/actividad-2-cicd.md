@@ -1,3 +1,5 @@
+> **Antecedente histórico.** Estado y resultados originales de esta etapa, no del cierre actual. Consultar la [entrega consolidada de Fase 2](fase-2-entrega-final.md).
+
 # CI/CD y rendimiento de PulsoMX · Actividad 2
 
 **Alternativa mínima preparada: Chrome instalado del runner; nueva prueba remota pendiente.** La segunda ejecución real [46315107025](https://github.com/DezartuR94/PulsoMX/actions/runs/46315107025), del commit `575aa5d0d65d7e6eae1bc62cc9a6102f02e6cfe6`, probó que **APT aprobó** (25978 ms) y **la descarga del binario expiró** (exit 143, timeout observado, 574098 ms; presupuesto restante 574020 ms). El artefacto sanitizado `15331997790` se validó y subió; frontend, Docker y entrega no se alcanzaron. El único evento de descarga fue `download-start`: **la causa exacta de red/CDN sigue desconocida**, no se afirma caída del CDN. La primera ejecución `46310259146` (commit `0cf0be982ac6f98b592937a2d7e1d146ff355e05`, instalación combinada 143/600026 ms) y ambas evidencias fallidas se conservan inmutables. No se afirma que esta alternativa ya funcione en Linux.

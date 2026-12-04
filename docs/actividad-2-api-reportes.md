@@ -1,6 +1,8 @@
+> **Antecedente histórico.** Estado y resultados originales de esta etapa, no del cierre actual. Consultar la [entrega consolidada de Fase 2](fase-2-entrega-final.md).
+
 # API protegida de reportes · Actividad 2
 
-La API está implementada y verificada con datos sintéticos. Ciudadanos y administradores consultan y crean; solo administradores cambian estados y exportan. **Los hallazgos técnicos quedaron cerrados en la recomprobación independiente focalizada:** POST/PATCH rechazan parámetros query y el checker admite progreso legítimo del tracker sin debilitar Specs/Log. La comprobación final directa del responsable también pasó; ver el [informe final](../evidence/actividad-2/reports/verificacion-final.md). La suite actual pasa **254 comprobaciones** (242 backend + 12 originales). **El estudiante aceptó expresamente esta entrega con la salvedad histórica de TDD S7/S11:** cuatro fronteras se añadieron después del primer GREEN y pasaron sin RED previo. La aceptación específica de reportes no elimina esa limitación ni convierte esas comprobaciones en test-first. Ver el [desglose de cronología y conteos](actividad-2-cronologia-tdd.md#7-api-de-reportes-aceptación-con-salvedad-histórica-propia). No se reconstruyó evidencia histórica ni se ejecutaron pruebas en este cierre documental.
+La API está implementada y verificada con datos sintéticos. Ciudadanos y administradores consultan y crean; solo administradores cambian estados y exportan. **Los hallazgos técnicos quedaron cerrados en la recomprobación independiente focalizada:** POST/PATCH rechazan parámetros query y el checker admite progreso legítimo del tracker sin debilitar Specs/Log. La comprobación final directa del responsable también pasó; ver el informe final (LOCAL ONLY: `evidence/actividad-2/reports/verificacion-final.md`; [alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)). La suite actual pasa **254 comprobaciones** (242 backend + 12 originales). **El estudiante aceptó expresamente esta entrega con la salvedad histórica de TDD S7/S11:** cuatro fronteras se añadieron después del primer GREEN y pasaron sin RED previo. La aceptación específica de reportes no elimina esa limitación ni convierte esas comprobaciones en test-first. Ver el [desglose de cronología y conteos](actividad-2-cronologia-tdd.md#7-api-de-reportes-aceptación-con-salvedad-histórica-propia). No se reconstruyó evidencia histórica ni se ejecutaron pruebas en este cierre documental.
 
 El frontend no se integró: sus reportes siguen en `localStorage`, separados de SQLite. No se importaron datos, modificaron cuentas/reportes existentes ni ejecutaron helpers contra el servidor del estudiante.
 
@@ -164,7 +166,7 @@ Se conservaron los 11 nombres de base, los nombres de auth, GET login 404, otros
 
 ## Verificación real y límites
 
-Ver [índice de evidencia](../evidence/actividad-2/reports/README.md), [autorrevisión S1–S12](../evidence/actividad-2/reports/autorrevision.md) y registro exhaustivo de nombres/pruebas. Las ejecuciones guardan stdout, stderr, argv y código real por separado, con snapshots antes de cada RED; no contienen datos runtime secretos ni bases.
+Ver índice de evidencia (LOCAL ONLY: `evidence/actividad-2/reports/README.md`; [alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)), autorrevisión S1–S12 (LOCAL ONLY: `evidence/actividad-2/reports/autorrevision.md`; [alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)) y registro exhaustivo de nombres/pruebas. Las ejecuciones guardan stdout, stderr, argv y código real por separado, con snapshots antes de cada RED; no contienen datos runtime secretos ni bases.
 
 ```bash
 npm run test:reports

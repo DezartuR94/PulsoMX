@@ -1,0 +1,1239 @@
+{
+  "schema": "ren01-v1",
+  "command": "node scripts/performance/ren01.mjs",
+  "startedAt": "2026-12-04T04:46:05.379Z",
+  "status": "PASS",
+  "plan": {
+    "reports": 1000,
+    "limit": 50,
+    "accounts": 20,
+    "logins": 20,
+    "clients": 10,
+    "waves": 10,
+    "reads": 100,
+    "pages": 20,
+    "authGeneralRequests": 60,
+    "readGeneralRequests": 100,
+    "generalLimit": 120,
+    "generalWindowMs": 60000,
+    "waitMs": 61000,
+    "loginPerAlias": 1,
+    "aliasLimit": 5,
+    "loginPerIp": 20,
+    "ipLimit": 30,
+    "loginWindowMs": 900000,
+    "clock": "real",
+    "sameChildAndDatabase": true
+  },
+  "conditions": {
+    "scope": "academic loopback HTTP, not production TLS/network/distributed stress",
+    "readiness": "child IPC; no HTTP polling",
+    "clock": "real monotonic durations and actual wall clock; no clock seams or quota overrides",
+    "traffic": "20 sequential unique valid aliases; then 10 waves of 10 independent session/socket clients",
+    "otherLoads": "Not fully controlled. Run only after other heavy checks; existing manual container is untouched.",
+    "authCpuWindow": "All CSRF setup + all 20 POSTs + all post-login CSRF renewals + IPC boundaries. POST latencies include full response body, first sample and lazy verifier dummy hash if incurred; no warmup or discarded samples.",
+    "fixtureCpu": "Seeding and account hashes precede baseline; lazy verifier work on first login is INCLUDED, not prewarmed.",
+    "rss": "Server memoryUsage().rss bytes at baseline/end and every 100ms; sampled peak may miss shorter spikes. Median is nearest-rank over samples, not time weighted.",
+    "cpu": "Server process.cpuUsage deltas in microseconds / phase wall microseconds; 100% means one logical core, can exceed 100%.",
+    "lifetimeRss": "process.resourceUsage().maxRSS in KiB (Node reports kilobytes); lifetime high-water includes fixtures, NOT a phase peak.",
+    "wait": "At least 61000 real milliseconds between authentication and reads; separate from request latency and both CPU phase windows."
+  },
+  "environment": {
+    "os": "darwin",
+    "osRelease": "25.5.0",
+    "arch": "arm64",
+    "cpuModel": "Apple M3",
+    "logicalCores": 8,
+    "totalRamBytes": 8589934592,
+    "node": "v26.13.0",
+    "npm": "11.20.0",
+    "betterSqlite3": "13.2.0",
+    "argon2": "0.45.2",
+    "loadAverageAtStart": [
+      9.92333984375,
+      5.15185546875,
+      4.244140625
+    ],
+    "sqlite": "3.54.1",
+    "loadAverageAtEnd": [
+      4.9599609375,
+      4.6220703125,
+      4.1103515625
+    ]
+  },
+  "fixture": {
+    "reports": 1000,
+    "accounts": 20,
+    "isolated": true,
+    "seed": "transactional, synthetic, before measurement",
+    "pid": 47282,
+    "databaseId": "48b5ac1a-d3c1-414a-9121-6b87a3ce17f4"
+  },
+  "authentication": {
+    "count": 20,
+    "expected": 20,
+    "statuses": {
+      "200": 20
+    },
+    "errors": 0,
+    "rateLimited": 0,
+    "p50Ms": 14.295041999999967,
+    "p95Ms": 15.657707999999957,
+    "thresholdMs": 1000,
+    "pass": true,
+    "samples": [
+      {
+        "status": 200,
+        "ms": 33.0088750000001,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.869583000000034,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.870833000000061,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.471665999999914,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.88579100000004,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.386584000000084,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.224708999999962,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.807915999999977,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.556125000000065,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 13.732124999999996,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 15.657707999999957,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.202208000000041,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.231167000000028,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.295041999999967,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.047792000000072,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 13.941958,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.509124999999926,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.225333999999975,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 14.15137500000003,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 13.802875000000085,
+        "ok": true,
+        "error": null
+      }
+    ],
+    "setupSamples": [
+      {
+        "status": 200,
+        "ms": 7.224999999999909,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 1.1809579999999187,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.9053330000000415,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.9752920000000813,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.8977080000000797,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.7488749999999982,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.7153329999999869,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.9162919999999986,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.7997080000000096,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.7471250000000964,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 1.202666000000022,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.9415000000000191,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.6658750000000282,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.7162500000000591,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.7138330000000224,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.6183750000000146,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.8047500000000127,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.7072500000000446,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.6749999999999545,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.6755419999999503,
+        "ok": true,
+        "error": null
+      }
+    ],
+    "renewalSamples": [
+      {
+        "status": 200,
+        "ms": 1.4822079999999005,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.9181250000000318,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.8877919999999904,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.8186670000000049,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.8239999999999554,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.7291669999999613,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.5195420000000013,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.7200420000000349,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.6985419999999749,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.8301669999999604,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.8394170000000258,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.697832999999946,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.43975000000000364,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.7712500000000091,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.6193329999999833,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.6112920000000486,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.6487079999999423,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.48225000000002183,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.6804580000000442,
+        "ok": true,
+        "error": null
+      },
+      {
+        "status": 200,
+        "ms": 0.6801659999999856,
+        "ok": true,
+        "error": null
+      }
+    ],
+    "generalRequestCount": 60,
+    "setup": {
+      "count": 20,
+      "expected": 20,
+      "statuses": {
+        "200": 20
+      },
+      "errors": 0,
+      "rateLimited": 0,
+      "p50Ms": 0.7488749999999982,
+      "p95Ms": 1.202666000000022,
+      "thresholdMs": 10000,
+      "pass": true
+    },
+    "renewal": {
+      "count": 20,
+      "expected": 20,
+      "statuses": {
+        "200": 20
+      },
+      "errors": 0,
+      "rateLimited": 0,
+      "p50Ms": 0.6985419999999749,
+      "p95Ms": 0.9181250000000318,
+      "thresholdMs": 10000,
+      "pass": true
+    },
+    "resources": {
+      "source": "server-child",
+      "pid": 47282,
+      "wallMs": 346.69241600000004,
+      "cpuUserUs": 311044,
+      "cpuSystemUs": 31824,
+      "cpuPercentOneCore": 98.8968850129101,
+      "rssStartBytes": 69587672,
+      "rssEndBytes": 73487376,
+      "rssMedianBytes": 73339920,
+      "rssSampledPeakBytes": 73487376,
+      "rssSampleCount": 5,
+      "rssCadenceMs": 100,
+      "processLifetimeMaxRSSKiB": 110384
+    }
+  },
+  "wait": {
+    "monotonicMs": 61014.871542,
+    "wallMs": 61014,
+    "excludedFromLatencyAndCpuPhases": true
+  },
+  "reads": {
+    "count": 100,
+    "expected": 100,
+    "statuses": {
+      "200": 100
+    },
+    "errors": 0,
+    "rateLimited": 0,
+    "p50Ms": 8.18037500000355,
+    "p95Ms": 46.13808400000562,
+    "thresholdMs": 500,
+    "pass": true,
+    "samples": [
+      {
+        "status": 200,
+        "ms": 43.74937499999942,
+        "ok": true,
+        "error": null,
+        "page": 1
+      },
+      {
+        "status": 200,
+        "ms": 40.116957999998704,
+        "ok": true,
+        "error": null,
+        "page": 2
+      },
+      {
+        "status": 200,
+        "ms": 42.363916000002064,
+        "ok": true,
+        "error": null,
+        "page": 3
+      },
+      {
+        "status": 200,
+        "ms": 44.30345800000214,
+        "ok": true,
+        "error": null,
+        "page": 4
+      },
+      {
+        "status": 200,
+        "ms": 46.13808400000562,
+        "ok": true,
+        "error": null,
+        "page": 5
+      },
+      {
+        "status": 200,
+        "ms": 47.746500000001106,
+        "ok": true,
+        "error": null,
+        "page": 6
+      },
+      {
+        "status": 200,
+        "ms": 46.85337499999878,
+        "ok": true,
+        "error": null,
+        "page": 7
+      },
+      {
+        "status": 200,
+        "ms": 48.32366700000421,
+        "ok": true,
+        "error": null,
+        "page": 8
+      },
+      {
+        "status": 200,
+        "ms": 50.08612500000163,
+        "ok": true,
+        "error": null,
+        "page": 9
+      },
+      {
+        "status": 200,
+        "ms": 51.639666999995825,
+        "ok": true,
+        "error": null,
+        "page": 10
+      },
+      {
+        "status": 200,
+        "ms": 1.9440420000028098,
+        "ok": true,
+        "error": null,
+        "page": 11
+      },
+      {
+        "status": 200,
+        "ms": 3.388082999998005,
+        "ok": true,
+        "error": null,
+        "page": 12
+      },
+      {
+        "status": 200,
+        "ms": 4.83508399999846,
+        "ok": true,
+        "error": null,
+        "page": 13
+      },
+      {
+        "status": 200,
+        "ms": 6.253334000000905,
+        "ok": true,
+        "error": null,
+        "page": 14
+      },
+      {
+        "status": 200,
+        "ms": 7.647250000001804,
+        "ok": true,
+        "error": null,
+        "page": 15
+      },
+      {
+        "status": 200,
+        "ms": 9.054582999997365,
+        "ok": true,
+        "error": null,
+        "page": 16
+      },
+      {
+        "status": 200,
+        "ms": 10.396959000005154,
+        "ok": true,
+        "error": null,
+        "page": 17
+      },
+      {
+        "status": 200,
+        "ms": 12.369209000004048,
+        "ok": true,
+        "error": null,
+        "page": 18
+      },
+      {
+        "status": 200,
+        "ms": 13.781125000001339,
+        "ok": true,
+        "error": null,
+        "page": 19
+      },
+      {
+        "status": 200,
+        "ms": 15.427374999999302,
+        "ok": true,
+        "error": null,
+        "page": 20
+      },
+      {
+        "status": 200,
+        "ms": 2.662665999996534,
+        "ok": true,
+        "error": null,
+        "page": 1
+      },
+      {
+        "status": 200,
+        "ms": 3.7100830000053975,
+        "ok": true,
+        "error": null,
+        "page": 2
+      },
+      {
+        "status": 200,
+        "ms": 5.089417000002868,
+        "ok": true,
+        "error": null,
+        "page": 3
+      },
+      {
+        "status": 200,
+        "ms": 6.3677499999976135,
+        "ok": true,
+        "error": null,
+        "page": 4
+      },
+      {
+        "status": 200,
+        "ms": 7.951874999998836,
+        "ok": true,
+        "error": null,
+        "page": 5
+      },
+      {
+        "status": 200,
+        "ms": 9.218500000002678,
+        "ok": true,
+        "error": null,
+        "page": 6
+      },
+      {
+        "status": 200,
+        "ms": 10.53437500000291,
+        "ok": true,
+        "error": null,
+        "page": 7
+      },
+      {
+        "status": 200,
+        "ms": 11.576583000001847,
+        "ok": true,
+        "error": null,
+        "page": 8
+      },
+      {
+        "status": 200,
+        "ms": 12.951458999996248,
+        "ok": true,
+        "error": null,
+        "page": 9
+      },
+      {
+        "status": 200,
+        "ms": 14.212041000006138,
+        "ok": true,
+        "error": null,
+        "page": 10
+      },
+      {
+        "status": 200,
+        "ms": 1.741875000006985,
+        "ok": true,
+        "error": null,
+        "page": 11
+      },
+      {
+        "status": 200,
+        "ms": 2.9863750000004075,
+        "ok": true,
+        "error": null,
+        "page": 12
+      },
+      {
+        "status": 200,
+        "ms": 4.244582999999693,
+        "ok": true,
+        "error": null,
+        "page": 13
+      },
+      {
+        "status": 200,
+        "ms": 5.549458000001323,
+        "ok": true,
+        "error": null,
+        "page": 14
+      },
+      {
+        "status": 200,
+        "ms": 6.7951670000038575,
+        "ok": true,
+        "error": null,
+        "page": 15
+      },
+      {
+        "status": 200,
+        "ms": 8.18037500000355,
+        "ok": true,
+        "error": null,
+        "page": 16
+      },
+      {
+        "status": 200,
+        "ms": 9.529209000000264,
+        "ok": true,
+        "error": null,
+        "page": 17
+      },
+      {
+        "status": 200,
+        "ms": 10.799625000006927,
+        "ok": true,
+        "error": null,
+        "page": 18
+      },
+      {
+        "status": 200,
+        "ms": 12.091042000000016,
+        "ok": true,
+        "error": null,
+        "page": 19
+      },
+      {
+        "status": 200,
+        "ms": 13.116374999997788,
+        "ok": true,
+        "error": null,
+        "page": 20
+      },
+      {
+        "status": 200,
+        "ms": 1.4382499999992433,
+        "ok": true,
+        "error": null,
+        "page": 1
+      },
+      {
+        "status": 200,
+        "ms": 2.6756660000028205,
+        "ok": true,
+        "error": null,
+        "page": 2
+      },
+      {
+        "status": 200,
+        "ms": 3.9333330000008573,
+        "ok": true,
+        "error": null,
+        "page": 3
+      },
+      {
+        "status": 200,
+        "ms": 5.16220799999428,
+        "ok": true,
+        "error": null,
+        "page": 4
+      },
+      {
+        "status": 200,
+        "ms": 6.430458000002545,
+        "ok": true,
+        "error": null,
+        "page": 5
+      },
+      {
+        "status": 200,
+        "ms": 7.757375000001048,
+        "ok": true,
+        "error": null,
+        "page": 6
+      },
+      {
+        "status": 200,
+        "ms": 8.834541999996873,
+        "ok": true,
+        "error": null,
+        "page": 7
+      },
+      {
+        "status": 200,
+        "ms": 12.237084000000323,
+        "ok": true,
+        "error": null,
+        "page": 8
+      },
+      {
+        "status": 200,
+        "ms": 13.726083999994444,
+        "ok": true,
+        "error": null,
+        "page": 9
+      },
+      {
+        "status": 200,
+        "ms": 14.818542000000889,
+        "ok": true,
+        "error": null,
+        "page": 10
+      },
+      {
+        "status": 200,
+        "ms": 2.325417000000016,
+        "ok": true,
+        "error": null,
+        "page": 11
+      },
+      {
+        "status": 200,
+        "ms": 3.534916999997222,
+        "ok": true,
+        "error": null,
+        "page": 12
+      },
+      {
+        "status": 200,
+        "ms": 4.839917000004789,
+        "ok": true,
+        "error": null,
+        "page": 13
+      },
+      {
+        "status": 200,
+        "ms": 6.118625000002794,
+        "ok": true,
+        "error": null,
+        "page": 14
+      },
+      {
+        "status": 200,
+        "ms": 7.397667000004731,
+        "ok": true,
+        "error": null,
+        "page": 15
+      },
+      {
+        "status": 200,
+        "ms": 8.682000000000698,
+        "ok": true,
+        "error": null,
+        "page": 16
+      },
+      {
+        "status": 200,
+        "ms": 9.961708000002545,
+        "ok": true,
+        "error": null,
+        "page": 17
+      },
+      {
+        "status": 200,
+        "ms": 11.273957999997947,
+        "ok": true,
+        "error": null,
+        "page": 18
+      },
+      {
+        "status": 200,
+        "ms": 12.572541999994428,
+        "ok": true,
+        "error": null,
+        "page": 19
+      },
+      {
+        "status": 200,
+        "ms": 13.729959000003873,
+        "ok": true,
+        "error": null,
+        "page": 20
+      },
+      {
+        "status": 200,
+        "ms": 1.9847500000032596,
+        "ok": true,
+        "error": null,
+        "page": 1
+      },
+      {
+        "status": 200,
+        "ms": 3.4201669999965816,
+        "ok": true,
+        "error": null,
+        "page": 2
+      },
+      {
+        "status": 200,
+        "ms": 4.7711249999993015,
+        "ok": true,
+        "error": null,
+        "page": 3
+      },
+      {
+        "status": 200,
+        "ms": 6.1738750000004075,
+        "ok": true,
+        "error": null,
+        "page": 4
+      },
+      {
+        "status": 200,
+        "ms": 7.546583000003011,
+        "ok": true,
+        "error": null,
+        "page": 5
+      },
+      {
+        "status": 200,
+        "ms": 8.845457999996142,
+        "ok": true,
+        "error": null,
+        "page": 6
+      },
+      {
+        "status": 200,
+        "ms": 10.200042000004032,
+        "ok": true,
+        "error": null,
+        "page": 7
+      },
+      {
+        "status": 200,
+        "ms": 11.524082999996608,
+        "ok": true,
+        "error": null,
+        "page": 8
+      },
+      {
+        "status": 200,
+        "ms": 12.752165999998397,
+        "ok": true,
+        "error": null,
+        "page": 9
+      },
+      {
+        "status": 200,
+        "ms": 14.037958999993862,
+        "ok": true,
+        "error": null,
+        "page": 10
+      },
+      {
+        "status": 200,
+        "ms": 1.549458000001323,
+        "ok": true,
+        "error": null,
+        "page": 11
+      },
+      {
+        "status": 200,
+        "ms": 2.8418749999982538,
+        "ok": true,
+        "error": null,
+        "page": 12
+      },
+      {
+        "status": 200,
+        "ms": 3.8335000000006403,
+        "ok": true,
+        "error": null,
+        "page": 13
+      },
+      {
+        "status": 200,
+        "ms": 4.85175000000163,
+        "ok": true,
+        "error": null,
+        "page": 14
+      },
+      {
+        "status": 200,
+        "ms": 5.896625000001222,
+        "ok": true,
+        "error": null,
+        "page": 15
+      },
+      {
+        "status": 200,
+        "ms": 7.199500000002445,
+        "ok": true,
+        "error": null,
+        "page": 16
+      },
+      {
+        "status": 200,
+        "ms": 8.419874999999593,
+        "ok": true,
+        "error": null,
+        "page": 17
+      },
+      {
+        "status": 200,
+        "ms": 10.130000000004657,
+        "ok": true,
+        "error": null,
+        "page": 18
+      },
+      {
+        "status": 200,
+        "ms": 11.442625000003318,
+        "ok": true,
+        "error": null,
+        "page": 19
+      },
+      {
+        "status": 200,
+        "ms": 12.685582999998587,
+        "ok": true,
+        "error": null,
+        "page": 20
+      },
+      {
+        "status": 200,
+        "ms": 1.437166999996407,
+        "ok": true,
+        "error": null,
+        "page": 1
+      },
+      {
+        "status": 200,
+        "ms": 2.824332999996841,
+        "ok": true,
+        "error": null,
+        "page": 2
+      },
+      {
+        "status": 200,
+        "ms": 4.27508300000045,
+        "ok": true,
+        "error": null,
+        "page": 3
+      },
+      {
+        "status": 200,
+        "ms": 5.531667000002926,
+        "ok": true,
+        "error": null,
+        "page": 4
+      },
+      {
+        "status": 200,
+        "ms": 6.8214589999988675,
+        "ok": true,
+        "error": null,
+        "page": 5
+      },
+      {
+        "status": 200,
+        "ms": 8.056958000001032,
+        "ok": true,
+        "error": null,
+        "page": 6
+      },
+      {
+        "status": 200,
+        "ms": 9.328165999999328,
+        "ok": true,
+        "error": null,
+        "page": 7
+      },
+      {
+        "status": 200,
+        "ms": 10.69679200000246,
+        "ok": true,
+        "error": null,
+        "page": 8
+      },
+      {
+        "status": 200,
+        "ms": 11.982166000001598,
+        "ok": true,
+        "error": null,
+        "page": 9
+      },
+      {
+        "status": 200,
+        "ms": 13.622833000001265,
+        "ok": true,
+        "error": null,
+        "page": 10
+      },
+      {
+        "status": 200,
+        "ms": 2.947082999999111,
+        "ok": true,
+        "error": null,
+        "page": 11
+      },
+      {
+        "status": 200,
+        "ms": 1.5921249999955762,
+        "ok": true,
+        "error": null,
+        "page": 12
+      },
+      {
+        "status": 200,
+        "ms": 4.244000000006054,
+        "ok": true,
+        "error": null,
+        "page": 13
+      },
+      {
+        "status": 200,
+        "ms": 5.485292000004847,
+        "ok": true,
+        "error": null,
+        "page": 14
+      },
+      {
+        "status": 200,
+        "ms": 6.809500000003027,
+        "ok": true,
+        "error": null,
+        "page": 15
+      },
+      {
+        "status": 200,
+        "ms": 8.03162500000326,
+        "ok": true,
+        "error": null,
+        "page": 16
+      },
+      {
+        "status": 200,
+        "ms": 9.261500000000524,
+        "ok": true,
+        "error": null,
+        "page": 17
+      },
+      {
+        "status": 200,
+        "ms": 10.46808400000009,
+        "ok": true,
+        "error": null,
+        "page": 18
+      },
+      {
+        "status": 200,
+        "ms": 11.690166000000318,
+        "ok": true,
+        "error": null,
+        "page": 19
+      },
+      {
+        "status": 200,
+        "ms": 12.897291999994195,
+        "ok": true,
+        "error": null,
+        "page": 20
+      }
+    ],
+    "generalRequestCount": 100,
+    "independentSessions": 10,
+    "skippedReason": null,
+    "resources": {
+      "source": "server-child",
+      "pid": 47282,
+      "wallMs": 192.48012500000186,
+      "cpuUserUs": 96794,
+      "cpuSystemUs": 60405,
+      "cpuPercentOneCore": 81.67025037000495,
+      "rssStartBytes": 41800720,
+      "rssEndBytes": 44651608,
+      "rssMedianBytes": 43340696,
+      "rssSampledPeakBytes": 44651608,
+      "rssSampleCount": 3,
+      "rssCadenceMs": 100,
+      "processLifetimeMaxRSSKiB": 110400
+    }
+  },
+  "sameChildAndDatabase": true,
+  "cleanup": {
+    "acknowledged": true,
+    "exitCode": 0
+  },
+  "elapsedMs": 62124.897667000005,
+  "finishedAt": "2026-12-04T04:47:07.503Z",
+  "exitCode": 0
+}

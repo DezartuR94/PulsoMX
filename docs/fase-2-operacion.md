@@ -4,7 +4,7 @@
 
 ## Ruta de revisión y ejecución única
 
-**Procedimiento de la ejecución registrada, no instrucciones para repetirla.** Los helpers privados no forman parte de la entrega pública y sus marcadores exclusivos impiden volver a ejecutarlos. Para una operación futura, usar la sección de actualización/rollback del documento consolidado y una nueva ventana autorizada.
+**Procedimiento de la ejecución registrada, no instrucciones para repetirla.** Los helpers privados no forman parte de la entrega pública y sus marcadores exclusivos impiden volver a ejecutarlos. Para una operación futura, usar el [procedimiento de actualización/rollback del consolidado](fase-2-entrega-final.md#9-despliegue-respaldo-actualización-y-rollback) y una nueva ventana autorizada.
 
 1. El padre leyó completos los helpers privados de despliegue y UI antes de ejecutarlos.
 2. Confirmar el contexto Docker local Unix y el servicio manual detenido limpiamente (`Exited 0`). Debe existir exactamente un servicio `pulsomx` del proyecto `pulsomx-docker-local`, con volumen `pulsomx-docker-local_pulsomx-data`, usuario no root y publicación exclusiva `127.0.0.1:3001:3000`.

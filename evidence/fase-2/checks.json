@@ -1,0 +1,132 @@
+{
+  "sourceCommit": "83c5de6c60d0ba128d4a03ff4976979a09761fe1",
+  "isolated": true,
+  "sharedDependenciesUnmodified": true,
+  "results": [
+    {
+      "name": "backend-original",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 5909,
+      "nodeSummary": [
+        "ℹ tests 248",
+        "ℹ pass 248",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0"
+      ],
+      "originalSummary": [
+        "Resultado: 12/12 pruebas aprobadas."
+      ]
+    },
+    {
+      "name": "frontend",
+      "command": [
+        "npm",
+        "run",
+        "test:frontend"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 29794,
+      "nodeSummary": [
+        "ℹ tests 22",
+        "ℹ pass 22",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0"
+      ]
+    },
+    {
+      "name": "docker-tests",
+      "command": [
+        "node",
+        "--test",
+        "tests/docker/deployment.test.mjs",
+        "tests/docker/runtime-transport.test.mjs"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 1644,
+      "nodeSummary": [
+        "ℹ tests 10",
+        "ℹ pass 10",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0"
+      ]
+    },
+    {
+      "name": "ci-tests",
+      "command": [
+        "node",
+        "--test",
+        "tests/ci/browser-diagnostics.test.mjs",
+        "tests/ci/pipeline.test.mjs"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 7647,
+      "nodeSummary": [
+        "ℹ tests 40",
+        "ℹ pass 40",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0"
+      ]
+    },
+    {
+      "name": "performance-instrumentation",
+      "command": [
+        "node",
+        "--test",
+        "tests/performance/ren01.test.mjs"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 674,
+      "nodeSummary": [
+        "ℹ tests 8",
+        "ℹ pass 8",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0"
+      ]
+    },
+    {
+      "name": "dependency-audit",
+      "command": [
+        "npm",
+        "audit",
+        "--json",
+        "--fetch-timeout=10000",
+        "--fetch-retries=0"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 702,
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "advisoryNames": []
+    },
+    {
+      "name": "ren01",
+      "command": [
+        "node",
+        "scripts/performance/ren01.mjs"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 62208,
+      "result": "evidence/fase-2/ren01.json"
+    }
+  ]
+}

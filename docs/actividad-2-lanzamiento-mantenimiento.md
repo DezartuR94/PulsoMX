@@ -1,3 +1,5 @@
+> **Antecedente histórico.** Estado y resultados originales de esta etapa, no del cierre actual. Consultar la [entrega consolidada de Fase 2](fase-2-entrega-final.md).
+
 # Fase 4 · Lanzamiento académico y mantenimiento
 
 **Publicación académica 1.0.0 autorizada, no producción.** Paquete y lock se alinean a **1.0.0**; aplicación privada (`private: true`), sin publicación npm. Se reutilizan Docker y Compose existentes. Este documento prepara el candidato: no acredita commit, push, nuevo CI, reconstrucción ni etiqueta ya realizados. No se autorizan despliegues públicos.

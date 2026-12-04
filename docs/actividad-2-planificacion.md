@@ -1,3 +1,5 @@
+> **Antecedente histórico.** Estado y resultados originales de esta etapa, no del cierre actual. Consultar la [entrega consolidada de Fase 2](fase-2-entrega-final.md).
+
 # Actividad 2 · Planificación de seguridad y privacidad de PulsoMX
 
 **Estado: propuesta para revisión; no implementada.** Se propone conservar HTML, CSS y JavaScript y agregar un único servidor Node.js con Express y SQLite. El servidor será la autoridad sobre cuentas, permisos y reportes; el navegador dejará de ser la fuente de datos confiable.

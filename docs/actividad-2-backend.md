@@ -1,3 +1,5 @@
+> **Antecedente histórico.** Estado y resultados originales de esta etapa, no del cierre actual. Consultar la [entrega consolidada de Fase 2](fase-2-entrega-final.md).
+
 # Base local del backend · Actividad 2
 
 Express sirve únicamente cinco rutas públicas y comprueba SQLite mediante `/api/health`. La interfaz sigue intacta y guarda reportes en `localStorage`: **todavía no es una aplicación multiusuario protegida**. SQLite empieza vacía y no importa esos datos.
@@ -51,7 +53,7 @@ npm test
 
 La regresión original se copia a un subdirectorio propio de `.tmp/`, con su propio `evidence/`, y ejecuta **sin cambios** `tests/run-tests.mjs` mediante el mismo Node. Verifica primero los hashes de las fuentes, las evidencias originales actuales y sus respaldos; conserva el nuevo resultado en `original-run-*/`, reenvía stdout/stderr/código real y limpia únicamente su temporal. No ejecutar directamente el runner original: sobrescribe la evidencia del estudiante.
 
-Consultar [la evidencia de esta iteración](../evidence/actividad-2/backend-base/README.md) para comandos, entorno, resultados y snapshots RED reproducibles. `.cache/` y `.tmp/` están excluidos; npm usa caché local y los comandos registrados establecen `TMPDIR` dentro del proyecto. La ruta rápida también configura ese directorio temporal para instalaciones manuales.
+Consultar la evidencia de esta iteración (LOCAL ONLY: `evidence/actividad-2/backend-base/README.md`; [alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)) para comandos, entorno, resultados y snapshots RED reproducibles. `.cache/` y `.tmp/` están excluidos; npm usa caché local y los comandos registrados establecen `TMPDIR` dentro del proyecto. La ruta rápida también configura ese directorio temporal para instalaciones manuales.
 
 ## Dependencias fijadas y límites
 

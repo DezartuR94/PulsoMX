@@ -1,3 +1,5 @@
+> **Antecedente histórico.** Estado y resultados originales de esta etapa, no del cierre actual. Consultar la [entrega consolidada de Fase 2](fase-2-entrega-final.md).
+
 # Actividad 2 · Cronología real de autenticación, reportes y frontend
 
 **Las tres entregas fueron aceptadas por el estudiante con sus respectivas salvedades de TDD.** La aceptación del frontend es ahora explícita y específica; no convierte evidencia agrupada o suplementaria en test-first individual. Las secciones 1–7 conservan sin cambios la historia aceptada de autenticación (**45/45**) y reportes (**254 comprobaciones**). La [sección 8](#aceptacion-frontend) registra frontend: suite combinada **256 = 244 backend + 12 originales** y suite frontend **19**, con dos HTTP solapadas. No hay ejecución nueva en esta actualización documental.
@@ -112,7 +114,7 @@ Todas las rutas abreviadas de esta sección pertenecen a `evidence/actividad-2/r
 | GREEN de la misma corrección | `runs/green-correction-write-query-ivmjAX/` | 6/6; exit 0 |
 | Cierre completo posterior a correcciones | `runs/parent-final-1HMaGC/` | 242 backend + 12 originales = 254; exit 0 |
 
-La corrección técnica de preservación también se conserva: `runs/red-correction-baseline-9FoA1p/` registra el fallo del checker, `runs/green-correction-baseline-mZvE1r/` su aprobación posterior y `runs/correction-integrity-v1/manifest.json` fija su versión corregida sin reemplazar hashes originales. La recomprobación independiente cerró ambos hallazgos técnicos; el [informe final](../evidence/actividad-2/reports/verificacion-final.md) distingue resultados directos y recibidos.
+La corrección técnica de preservación también se conserva: `runs/red-correction-baseline-9FoA1p/` registra el fallo del checker, `runs/green-correction-baseline-mZvE1r/` su aprobación posterior y `runs/correction-integrity-v1/manifest.json` fija su versión corregida sin reemplazar hashes originales. La recomprobación independiente cerró ambos hallazgos técnicos; el informe final (LOCAL ONLY: `evidence/actividad-2/reports/verificacion-final.md`; [alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)) distingue resultados directos y recibidos.
 
 **No hubo REFACTOR productivo posterior a GREEN en reportes.** No se crea ni se afirma esa etapa. Los ajustes de fixtures del segundo RED ocurrieron antes de implementar y no se reclasifican como REFACTOR. El refactor de autenticación documentado en la sección 5 corresponde a otra etapa y conserva su evidencia real.
 
@@ -179,12 +181,12 @@ Todas las rutas abreviadas de esta sección están bajo `evidence/actividad-2/fr
 
 | Etapa real | Fuente preservada | Resultado observado entonces |
 | --- | --- | --- |
-| Snapshot previo a cambios UI/allowlist/runners | [snapshots/red-iPRbyc/manifest.json](../evidence/actividad-2/frontend/snapshots/red-iPRbyc/manifest.json) | Fuentes y pruebas anteriores a producción |
-| RED de integración/compatibilidad | [runs/red-pOQV3a/stdout.txt](../evidence/actividad-2/frontend/runs/red-pOQV3a/stdout.txt), `result.json` y stderr separado | exit 1; **17 fallidas y 1 preservación aprobada** |
-| GREEN enfocado inicial | [runs/green-iEBe6J/stdout.txt](../evidence/actividad-2/frontend/runs/green-iEBe6J/stdout.txt) | exit 0; **18/18** |
-| GREEN con preservación suplementaria | `runs/green-final-r4XOoA/`, [runs/final-frontend-z9FXbv/stdout.txt](../evidence/actividad-2/frontend/runs/final-frontend-z9FXbv/stdout.txt) | exit 0; **19/19** |
-| Suite combinada final directa del padre | [runs/parent-final-klnQtV/stdout.txt](../evidence/actividad-2/frontend/runs/parent-final-klnQtV/stdout.txt) | exit 0; **244 backend + 12 originales = 256** |
-| Frontend final directo del padre | [runs/parent-frontend-NxGgwL/stdout.txt](../evidence/actividad-2/frontend/runs/parent-frontend-NxGgwL/stdout.txt) | exit 0; **19/19** |
+| Snapshot previo a cambios UI/allowlist/runners | LOCAL ONLY: `evidence/actividad-2/frontend/snapshots/red-iPRbyc/manifest.json` ([alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)) | Fuentes y pruebas anteriores a producción |
+| RED de integración/compatibilidad | LOCAL ONLY: `evidence/actividad-2/frontend/runs/red-pOQV3a/stdout.txt` ([alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)), `result.json` y stderr separado | exit 1; **17 fallidas y 1 preservación aprobada** |
+| GREEN enfocado inicial | LOCAL ONLY: `evidence/actividad-2/frontend/runs/green-iEBe6J/stdout.txt` ([alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)) | exit 0; **18/18** |
+| GREEN con preservación suplementaria | `runs/green-final-r4XOoA/`, LOCAL ONLY: `evidence/actividad-2/frontend/runs/final-frontend-z9FXbv/stdout.txt` ([alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)) | exit 0; **19/19** |
+| Suite combinada final directa del padre | LOCAL ONLY: `evidence/actividad-2/frontend/runs/parent-final-klnQtV/stdout.txt` ([alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)) | exit 0; **244 backend + 12 originales = 256** |
+| Frontend final directo del padre | LOCAL ONLY: `evidence/actividad-2/frontend/runs/parent-frontend-NxGgwL/stdout.txt` ([alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)) | exit 0; **19/19** |
 
 **Desarrolladas antes de producción:** las pruebas de los 14 flujos browser iniciales y compatibilidad/rutas nuevas participaron del RED agrupado y GREEN inicial. Muchos flujos fallaron primero por la misma UI de sesión ausente; ese fallo no demuestra RED individual de cada aserción posterior. Las rutas nuevas fallaron con 404 frente a 200 y los runners rechazaban diferencias UI autorizadas. La prueba de rechazo de rutas preservadas ya pasaba.
 
@@ -204,7 +206,7 @@ La corrección del desglose actual se documentó en Log L10 sin reescribir L9 ni
 
 ### 8.3. Preservación y diferencia documental autorizada
 
-Se conservan los RED/GREEN, resultados, snapshots, manifiestos y hashes originales; la verificación independiente y su recheck están atribuidos como recibidos, y las ejecuciones finales del padre como directas en el [informe final](../evidence/actividad-2/frontend/verificacion-final.md). No se modifican checkers para obtener un PASS.
+Se conservan los RED/GREEN, resultados, snapshots, manifiestos y hashes originales; la verificación independiente y su recheck están atribuidos como recibidos, y las ejecuciones finales del padre como directas en el informe final (LOCAL ONLY: `evidence/actividad-2/frontend/verificacion-final.md`; [alcance local](../evidence/fase-2/README.md#antecedentes-historicos-locales)). No se modifican checkers para obtener un PASS.
 
 Esta ampliación autorizada de cronología cambia legítimamente su SHA-256 **también respecto del baseline congelado de frontend** (`frontend/baseline/source/docs/actividad-2-cronologia-tdd.md`), además de la diferencia histórica ya documentada frente al baseline de reportes. Las copias y hashes congelados no cambian. Los siete documentos actuales autorizados en este cierre solo cambian dentro de sus superficies explícitas (incluida esta cronología); no se regenera ningún baseline. El checker frontend puede señalar esta nueva diferencia documental autorizada: **no se ejecutó ni se afirma un nuevo PASS de baseline tras esta edición**. Los PASS anteriores siguen siendo resultados anteriores, no prueba de identidad documental actual.
 

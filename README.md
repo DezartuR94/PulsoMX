@@ -1,63 +1,45 @@
-# PulsoMX · Fase 1
+# PulsoMX · Fase 2
 
-Aplicación web para registrar y dar seguimiento a reportes vecinales. Desarrollada con HTML, CSS y JavaScript.
+Aplicación académica de reportes vecinales con HTML, CSS y JavaScript, API Express y SQLite. **Versión 1.0.0 privada (`private: true`), no producción pública ni publicación npm.**
 
-## Funciones
+## Empezar por aquí
 
-- Crear reportes con título, categoría, zona general y descripción.
-- Validar el formulario y generar un folio con fecha y estado.
-- Buscar reportes, combinar filtros y consultar el resumen por estados.
-- Cambiar el estado: Pendiente → En seguimiento → Resuelto.
-- Guardar reportes en SQLite mediante la API protegida; `localStorage` conserva solo el tema.
-- Exportar los reportes a un archivo JSON.
-- Alternar entre diseño claro y oscuro.
+- [Entrega técnica consolidada](docs/fase-2-entrega-final.md): estado, requisitos, pruebas, operación, manual y límites.
+- [Evidencias seleccionadas](evidence/fase-2/README.md): escritorio/móvil, resultados finales y Docker saludable.
+- [CHANGELOG](CHANGELOG.md): cambios actuales separados de los antecedentes.
 
-## Autenticación del backend · Actividad 2
+La instancia académica fue verificada en **http://127.0.0.1:3001/**, solo loopback, con volumen y secreto existentes conservados. Abrirla sin recrear cuentas ni regenerar secretos. Consultar el [manual breve](docs/fase-2-entrega-final.md#10-manual-breve-de-usuario) y el [procedimiento de operación](docs/fase-2-entrega-final.md#9-despliegue-respaldo-actualización-y-rollback) antes de intervenirla. No servir la raíz con un servidor estático.
 
-Con Node.js 26.13.0 LTS y npm 11.20.0, seguir la [guía de autenticación](docs/actividad-2-autenticacion.md): creación interactiva de cuentas ficticias, configuración externa del secreto y origen, arranque local y comprobación desde terminal.
+## Funciones y permisos
 
-```bash
-npm run create-user
-# Configurar SESSION_SECRET, APP_ORIGIN y la excepción HTTP local según la guía.
-npm start
-# En otra terminal con APP_ORIGIN configurado:
-npm run check:auth
-npm run test:roles
-```
+- Ciudadanía y administración consultan y crean reportes ficticios con folio y fecha.
+- Búsqueda, filtros, paginación y resumen comunitario; solo administración avanza Pendiente → En seguimiento → Resuelto y exporta JSON.
+- Antigüedad del registro: “Registrado hoy”, “Hace 1 día”, “Hace 5 días”; conserva el estado, no indica prioridad oficial ni tiempo abierto.
+- Reportes, cuentas y sesiones en SQLite; `localStorage` solo conserva el tema. No hay migración automática de reportes antiguos.
+- Contraseñas Argon2id, sesiones, CSRF, autorización servidor, validación y cuotas. No hay registro público ni contraseñas predeterminadas.
 
-La [API protegida de reportes](docs/actividad-2-api-reportes.md) permite consultar, crear y resumir; solo administradores avanzan estados y exportan. Para comprobarla desde una terminal con `APP_ORIGIN` configurado: `npm run check:reports`. Pide confirmación antes de crear **un ejemplo ficticio propio**; `npm run check:reports -- --verify-id UUID` solo consulta su persistencia tras reiniciar.
+## Validación observada
 
-La [interfaz está integrada con el backend](docs/actividad-2-integracion-frontend.md); los reportes originales de `localStorage` no se migran automáticamente. Health sigue en `GET /api/health`, sujeto al límite general de 120 solicitudes/minuto/IP. No servir la raíz completa con un servidor estático; la [guía de la base](docs/actividad-2-backend.md) y la guía de autenticación son antecedentes de etapas previas.
+[Pruebas locales sobre `83c5de6`](evidence/fase-2/checks.json): backend 248 + 12 originales, frontend 22 (dos HTTP compartidas), Docker 10, CI 40 e instrumentación 8; todos aprobados, sin fallos/omisiones. Son **338 resultados de runners sin las dos duplicadas**, incluidos contenedores de subpruebas, no 338 escenarios independientes. No sumar pruebas enfocadas o repetidas.
 
-## Fase 4 · Versión académica 1.0.0
+[REN-01 actual](evidence/fase-2/ren01.json): p95 login 15.657708 ms y lecturas 46.138084 ms, parámetros originales y cuotas activas; auditoría actual cero avisos. No son garantías de producción. [Docker y recuperación sintética](evidence/fase-2/docker-resumen.json) aprobados; no se respaldó la DB estudiantil.
 
-**Publicación académica autorizada; no producción ni publicación npm (`private: true`).** Paquete y lock se alinean a **1.0.0**. La [guía de lanzamiento y mantenimiento](docs/actividad-2-lanzamiento-mantenimiento.md) reúne operación local, preservación de datos y condiciones de publicación. Ver [CHANGELOG](CHANGELOG.md) y [MOB-01 con comparativa visual](evidence/actividad-2/lanzamiento/incidencia.md).
+Los comandos de prueba se documentan en el consolidado; requieren entorno aislado y dependencias/navegador existentes. No ejecutar directamente `tests/run-tests.mjs`: sobrescribe evidencia original. Las [guías anteriores](docs/actividad-2-planificacion.md) son antecedentes; sus resultados no se reescriben. Los registros no publicados se identifican como [históricos locales](evidence/fase-2/README.md#antecedentes-historicos-locales).
 
-Los [informes de regresión previos](evidence/actividad-2/lanzamiento/verificacion-final.md) reflejan el cierre anterior; la autorización posterior permite publicación. Este candidato no acredita commit, push, nuevo CI, reconstrucción Docker ni etiqueta ya realizados. Antes de etiquetar `v1.0.0`, verificar CI exitoso del nuevo SHA en [GitHub Actions](https://github.com/DezartuR94/PulsoMX/actions) y la reconstrucción local con datos/volumen/secreto conservados; el run histórico de `97590d6` no valida esta versión. La autorización y los resultados nuevos se conservan como evidencia local en `evidence/actividad-2/lanzamiento/publicacion-1.0.0/`, fuera de la selección publicable.
+## Entrega Git verificable
 
-## Ejecutar las pruebas
+[CI diagnóstico 47266994034](https://github.com/DezartuR94/PulsoMX/actions/runs/47266994034) aprobado en `3d9a2bd8c8467051aea19781c49cfc3ac23386d9`; la causa del fallo anterior de Chrome no se recuperó ni se reprodujo. Solo se mejoró el diagnóstico, sin debilitar controles.
 
-Desde la carpeta `PulsoMX`, ejecutar:
+[![CI main](https://github.com/DezartuR94/PulsoMX/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/DezartuR94/PulsoMX/actions/workflows/ci-cd.yml?query=branch%3Amain)
 
-```bash
-npm test
-# Frontend con Chrome ya instalado, en el entorno local autorizado:
-PULSOMX_BROWSER_CHANNEL=chrome npm run test:frontend
-```
+El estado definitivo se comprueba en [main](https://github.com/DezartuR94/PulsoMX/tree/main), su [CI exacto](https://github.com/DezartuR94/PulsoMX/actions) y la [release v1.0.0](https://github.com/DezartuR94/PulsoMX/releases/tag/v1.0.0). La política exige CI aprobado del SHA final, revisión, seguridad y preservación antes de publicar; el cuerpo de la release identifica el SHA y run aprobados. Un enlace por sí solo no demuestra publicación. No confundir la entrega simulada de CI con producción pública.
 
-Se ejecutan las pruebas nuevas del backend y las 12 originales (siete funcionales, cuatro de manejo básico de entradas y una de rendimiento). Las originales se ejecutan sin cambios en una copia aislada, después de verificar los respaldos SHA-256. Los nuevos resultados originales se guardan en `evidence/actividad-2/reports/runs/original-*`, sin sobrescribir evidencia anterior. El [índice de reportes](evidence/actividad-2/reports/README.md) registra RED/GREEN, regresión y la limitación explícita de cronología de cuatro fronteras suplementarias; no se afirma TDD completo. Pruebas enfocadas: `npm run test:reports`.
+## Límites
 
-## Organización de archivos
+HTTP solo local; sin HTTPS desplegado, alta disponibilidad, cuotas distribuidas ni estudio con personas. Exportación en memoria; retención bajo confirmación, no borrado automatizado. Capturas móviles emuladas, con cabecera sticky sobre parte de filtros. ChatGPT y Gentle-Shell apoyan el trabajo; el estudiante responde por revisión, explicación y protección de datos.
 
-| Archivo | Contenido |
-| --- | --- |
-| `index.html` | Estructura de la página y formulario |
-| `css/styles.css` | Diseño y adaptación a pantallas |
-| `js/app.js` | Interacción, almacenamiento y presentación de reportes |
-| `js/core.mjs` | Validación, búsqueda, resumen y estados |
-| `tests/run-tests.mjs` | Pruebas automatizadas |
-| `evidence/` | Registro y reporte de las pruebas |
+## Key Learnings
 
-## Herramientas utilizadas
-
-HTML, CSS y JavaScript para la aplicación; Node.js, Express y SQLite para la base del backend y las pruebas; Gentle-Shell como agente de apoyo a la programación.
+- CI histórico no aprueba el candidato final.
+- Antigüedad, estado y prioridad son distintos.
+- Preservar datos requiere más que comprobar salud o conteos.
