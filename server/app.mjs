@@ -12,6 +12,7 @@ const publicFiles = new Map([
   ['/', 'index.html'], ['/index.html', 'index.html'],
   ['/css/styles.css', 'css/styles.css'],
   ['/js/app.js', 'js/app.js'], ['/js/core.mjs', 'js/core.mjs'],
+  ['/js/report-age.mjs', 'js/report-age.mjs'],
   ['/login.html', 'login.html'], ['/js/login.js', 'js/login.js'],
   ['/js/api.mjs', 'js/api.mjs'], ['/js/theme.mjs', 'js/theme.mjs']
 ]);

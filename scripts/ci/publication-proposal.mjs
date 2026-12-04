@@ -7,11 +7,11 @@ import { spawnSync } from 'node:child_process';
 // Exact application/test closure, not a recursive repository publication.
 export const requiredFiles = [
   '.gitignore', '.dockerignore', '.npmrc', '.nvmrc', 'README.md', 'package.json', 'package-lock.json', 'Dockerfile', 'compose.yaml',
-  'index.html', 'login.html', 'css/styles.css', 'js/app.js', 'js/core.mjs', 'js/login.js', 'js/api.mjs', 'js/theme.mjs',
+  'index.html', 'login.html', 'css/styles.css', 'js/app.js', 'js/core.mjs', 'js/report-age.mjs', 'js/login.js', 'js/api.mjs', 'js/theme.mjs',
   ...['app', 'auth-config', 'auth', 'db', 'passwords', 'rate-limit', 'report-limits', 'reports', 'security', 'session-store', 'start'].map(n => `server/${n}.mjs`), 'server/schema.sql',
   ...['create-user', 'check-auth', 'check-reports', 'docker-healthcheck', 'docker-native-probe', 'docker-runtime-check', 'test-frontend', 'test-frontend-browser', 'test-original', 'test-reports-original'].map(n => `scripts/${n}.mjs`),
   'tests/run-tests.mjs',
-  ...['auth-foundation.test', 'auth-support', 'auth.test', 'base.test', 'frontend-public.test', 'reports-cli.test', 'reports-support', 'reports-write-query.test', 'reports.test'].map(n => `tests/backend/${n}.mjs`),
+  ...['auth-foundation.test', 'auth-support', 'auth.test', 'base.test', 'frontend-public.test', 'report-age.test', 'reports-cli.test', 'reports-support', 'reports-write-query.test', 'reports.test'].map(n => `tests/backend/${n}.mjs`),
   ...['browser.test', 'compat.test', 'support'].map(n => `tests/frontend/${n}.mjs`),
   'tests/docker/deployment.test.mjs', 'tests/docker/runtime-transport.test.mjs',
   'evidence/actividad-2/backend-base/original/manifest.json',
@@ -20,6 +20,7 @@ export const requiredFiles = [
   '.github/workflows/ci-cd.yml', 'docs/actividad-2-cicd.md', 'evidence/actividad-2/cicd/README.md',
   'scripts/ci/safety.mjs', 'scripts/ci/pipeline.mjs', 'scripts/ci/docker-delivery.mjs', 'scripts/ci/publication-proposal.mjs', 'scripts/ci/local-proof.mjs', 'scripts/ci/artifacts.mjs', 'tests/ci/pipeline.test.mjs',
   'scripts/ci/browser-diagnostics.mjs', 'tests/ci/browser-diagnostics.test.mjs', 'docs/actividad-2-cronologia-tdd.md',
+  'docs/fase-2-antiguedad.md',
   'docs/actividad-2-planificacion.md', 'docs/actividad-2-backend.md', 'docs/actividad-2-autenticacion.md', 'docs/actividad-2-api-reportes.md', 'docs/actividad-2-integracion-frontend.md', 'docs/actividad-2-docker.md',
 ];
 const forbidden = /(?:^|\/)(?:\.env(?:\..*)?|node_modules|\.git|private|\.cache|screenshots|runs)(?:\/|$)|\.(?:db|sqlite3?|pem|key|p12|har|zip|log|tar|gz)$/i;

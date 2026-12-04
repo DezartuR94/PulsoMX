@@ -1,6 +1,7 @@
 import { CATEGORIES, STATUSES, nextStatus, validateReport } from './core.mjs';
 import { request, csrf } from './api.mjs';
 import { setupTheme } from './theme.mjs';
+import { registrationAge, registrationDate } from './report-age.mjs';
 setupTheme();
 const $ = selector => document.querySelector(selector);
 const elements = {
@@ -32,8 +33,12 @@ function buildCard(report) {
   const header = makeElement('div', undefined, 'report-card-header');
   header.append(makeElement('h3', report.title), makeElement('span', report.status, `status status-${report.status.toLowerCase().replaceAll(' ', '-')}`));
   const meta = makeElement('div', undefined, 'report-meta');
-  const date = new Date(report.createdAt);
-  meta.append(makeElement('span', report.category), makeElement('span', report.zone), makeElement('span', Number.isNaN(date.valueOf()) ? 'Fecha no disponible' : new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' }).format(date)));
+  const date = registrationDate(report.createdAt);
+  meta.append(makeElement('span', report.category), makeElement('span', report.zone), makeElement('span', date ? new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' }).format(date) : 'Fecha no disponible'));
+  const age = makeElement('span', undefined, 'report-age');
+  age.dataset.createdAt = typeof report.createdAt === 'string' ? report.createdAt : '';
+  updateAge(age);
+  meta.append(age);
   const actions = makeElement('div', undefined, 'report-actions');
   actions.append(makeElement('span', `Folio ${report.id.slice(0, 8)}`));
   if (user.role === 'administrador' && report.status !== 'Resuelto') {
@@ -52,6 +57,22 @@ function buildCard(report) {
   card.append(header, meta, makeElement('p', report.description, 'report-description'), actions);
   return card;
 }
+function updateAge(node) {
+  node.textContent = `Antigüedad del registro: ${registrationAge(node.dataset.createdAt, new Date())}`;
+}
+function refreshAges() { elements.list.querySelectorAll('.report-age').forEach(updateAge); }
+let ageTimer;
+function watchAges() {
+  clearInterval(ageTimer);
+  refreshAges();
+  ageTimer = setInterval(refreshAges, 60000);
+}
+window.addEventListener('focus', refreshAges);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAges(); });
+window.addEventListener('pagehide', () => clearInterval(ageTimer));
+window.addEventListener('pageshow', watchAges);
+watchAges();
+
 async function load() {
   const version = ++generation;
   const params = new URLSearchParams({ query: elements.search.value, category: elements.category.value, status: elements.status.value, page: String(page), limit: elements.size.value });

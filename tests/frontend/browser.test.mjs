@@ -7,6 +7,58 @@ let browser;
 before(async () => { browser = await launchBrowser(); console.log(`Navegador real ${browser.version()}; sandbox habilitado.`); });
 after(async () => { await browser?.close(); });
 
+test('antigüedad de registro: ejemplos, resuelto, fecha original y móvil sin mutación', async t => {
+  const f = await fixture(t, browser);
+  const reports = await f.seed(Array.from({ length: 7 }, (_, i) => ({ ...valid, title: `Reporte ficticio ${i}` })));
+  const before = await state(f);
+  await f.page.clock.install({ time: new Date('2026-12-04T17:00:00Z') });
+  const dates = ['2026-12-04T10:00:00Z', '2026-12-03T10:00:00Z', '2026-11-29T10:00:00Z', '2026-11-29T10:00:00Z', null, '2026-02-30T10:00:00Z', '2026-12-04T18:00:00Z'];
+  await f.page.route('**/api/reports?*', async route => {
+    const response = await route.fetch(); const body = await response.json();
+    body.items = reports.map((r, i) => ({ ...r, createdAt: dates[i], status: i === 3 ? 'Resuelto' : r.status }));
+    await route.fulfill({ response, json: body });
+  });
+  await f.page.goto(f.base); await ready(f.page);
+  await text(f.page, '.report-age', 'Registrado hoy');
+  const cards = f.page.locator('.report-card');
+  const labels = ['Registrado hoy', 'Hace 1 día', 'Hace 5 días', 'Hace 5 días', 'Fecha de registro no disponible', 'Fecha de registro no disponible', 'Fecha de registro futura'];
+  for (let i = 0; i < labels.length; i++) {
+    assert.equal(await cards.nth(i).locator('.report-age').innerText(), `Antigüedad del registro: ${labels[i]}`);
+    assert.equal(await cards.nth(i).locator('.status').innerText(), i === 3 ? 'Resuelto' : 'Pendiente');
+  }
+  const originalDate = await f.page.evaluate(value => new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' }).format(new Date(value)), dates[0]);
+  assert.equal(await cards.first().locator('.report-meta span').nth(2).innerText(), originalDate);
+  assert.equal(await cards.nth(3).locator('.report-actions button').count(), 0);
+  assert.doesNotMatch(await cards.nth(3).innerText(), /abierto|pendiente|prioridad/i);
+  for (const width of [1280, 390, 320]) {
+    await f.page.setViewportSize({ width, height: 900 });
+    assert.ok(await f.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.ok(await f.page.locator('.report-age').evaluateAll(nodes => nodes.every(n => {
+      const r = n.getBoundingClientRect(); const s = getComputedStyle(n);
+      return r.left >= 0 && r.right <= innerWidth && n.scrollWidth <= n.clientWidth + 1 && s.visibility === 'visible' && s.display !== 'none';
+    })));
+  }
+  assert.deepEqual(await state(f), before);
+});
+
+test('antigüedad cambia en navegador al cruzar medianoche DST sin consultar API', async t => {
+  const f = await fixture(t, { newContext: options => browser.newContext({ ...options, timezoneId: 'America/New_York' }) });
+  const [report] = await f.seed(); const before = await state(f);
+  await f.page.clock.install({ time: new Date('2026-03-08T23:59:30-04:00') });
+  await f.page.route('**/api/reports?*', async route => {
+    const response = await route.fetch(); const body = await response.json();
+    body.items = [{ ...report, createdAt: '2026-03-08T00:30:00-05:00' }];
+    await route.fulfill({ response, json: body });
+  });
+  await f.page.goto(f.base); await ready(f.page);
+  await text(f.page, '.report-age', 'Registrado hoy');
+  let requests = 0; f.page.on('request', r => { if (new URL(r.url()).pathname.startsWith('/api/')) requests++; });
+  await f.page.clock.runFor(61000);
+  await text(f.page, '.report-age', 'Hace 1 día');
+  assert.equal(await f.page.locator('.status').innerText(), 'Pendiente');
+  assert.equal(requests, 0); assert.deepEqual(await state(f), before);
+});
+
 test('S3 anónimo redirigido antes de mostrar reportes', async t => {
   const f = await fixture(t, browser);
   await f.page.goto(f.base);

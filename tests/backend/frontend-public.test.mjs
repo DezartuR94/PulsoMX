@@ -17,7 +17,7 @@ async function fixture(t) {
 }
 test('S7/S11 públicos nuevos exactos sin sesión ni cookies', async t => {
   const call = await fixture(t);
-  for (const path of ['/login.html', '/js/login.js', '/js/api.mjs', '/js/theme.mjs']) {
+  for (const path of ['/login.html', '/js/login.js', '/js/api.mjs', '/js/theme.mjs', '/js/report-age.mjs']) {
     const response = await call(path);
     assert.equal(response.status, 200, path); assert.equal(response.cookie, undefined);
     assert.equal(response.body, readFileSync(path.slice(1), 'utf8'));
@@ -25,7 +25,7 @@ test('S7/S11 públicos nuevos exactos sin sesión ni cookies', async t => {
 });
 test('S7 rechaza métodos, codificación, case, barras y archivos privados; health preservado', async t => {
   const call = await fixture(t);
-  for (const path of ['/login.html', '/js/login.js', '/js/api.mjs', '/js/theme.mjs']) {
+  for (const path of ['/login.html', '/js/login.js', '/js/api.mjs', '/js/theme.mjs', '/js/report-age.mjs']) {
     const variants = [path.toUpperCase(), path + '/', '/' + path, path.replace(/\/(\w)/, (_, letter) => '/%' + letter.charCodeAt(0).toString(16)), path + '/extra'];
     for (const variant of variants) assert.deepEqual(await call(variant), { status: 404, body: '{"error":"No encontrado."}', cookie: undefined });
     for (const method of ['HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']) {
@@ -33,7 +33,7 @@ test('S7 rechaza métodos, codificación, case, barras y archivos privados; heal
       assert.equal(response.body, method === 'HEAD' ? '' : '{"error":"No encontrado."}');
     }
   }
-  for (const path of ['/server/private/pulsomx.sqlite3', '/.env', '/package.json', '/node_modules/playwright/package.json', '/evidence/actividad-2/frontend/baseline/manifest.json', '/tests/frontend/browser.test.mjs', '/js/../package.json', '/js/%2e%2e/package.json']) {
+  for (const path of ['/server/private/pulsomx.sqlite3', '/.env', '/package.json', '/node_modules/playwright/package.json', '/evidence/actividad-2/frontend/baseline/manifest.json', '/tests/frontend/browser.test.mjs', '/js/../package.json', '/js/%2e%2e/package.json', '/js/', '/js', '/tests/backend/report-age.test.mjs']) {
     assert.deepEqual(await call(path), { status: 404, body: '{"error":"No encontrado."}', cookie: undefined });
   }
   assert.deepEqual(await call('/api/health'), { status: 200, body: '{"status":"ok"}', cookie: undefined });

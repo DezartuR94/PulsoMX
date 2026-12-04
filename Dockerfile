@@ -5,7 +5,7 @@ COPY package.json package-lock.json .npmrc ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY index.html login.html ./
 COPY css/styles.css ./css/
-COPY js/app.js js/core.mjs js/login.js js/api.mjs js/theme.mjs ./js/
+COPY js/app.js js/core.mjs js/report-age.mjs js/login.js js/api.mjs js/theme.mjs ./js/
 COPY server/*.mjs server/schema.sql ./server/
 COPY scripts/create-user.mjs scripts/docker-healthcheck.mjs scripts/docker-native-probe.mjs ./scripts/
 # Empty owned directory metadata is copied into a NEW named volume by Docker.

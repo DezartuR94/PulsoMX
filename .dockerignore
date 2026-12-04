@@ -12,6 +12,7 @@ css/**
 js/**
 !js/app.js
 !js/core.mjs
+!js/report-age.mjs
 !js/login.js
 !js/api.mjs
 !js/theme.mjs

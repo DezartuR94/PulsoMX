@@ -17,6 +17,7 @@ test('official runtime, explicit copies, production dependencies, private nonroo
   assert.match(docker, /install -d -m 0700 -o node -g node \/data/);
   assert.match(docker, /^USER node$/m);
   assert.match(docker, /^EXPOSE 3000$/m);
+  assert.match(docker, /^COPY js\/app\.js js\/core\.mjs js\/report-age\.mjs js\/login\.js js\/api\.mjs js\/theme\.mjs \.\/js\/$/m);
   assert.match(docker, /CMD \["node", "server\/start.mjs"\]/);
   assert.doesNotMatch(docker, /COPY\s+\.\s|SESSION_SECRET|ARG |apt-get|npm install|chmod 777/);
 });
@@ -27,7 +28,7 @@ test('deny-by-default context excludes private, historical and local dependency 
     assert.equal(ignore[ignore.indexOf(`!${directory}/`) + 1], `${directory}/**`, 'Unignoring a directory must not admit all descendants');
   }
   const allowed = ignore.filter(x => x.startsWith('!')).map(x => x.slice(1));
-  assert.deepEqual(allowed, ['Dockerfile', 'package.json', 'package-lock.json', '.npmrc', 'index.html', 'login.html', 'css/', 'css/styles.css', 'js/', 'js/app.js', 'js/core.mjs', 'js/login.js', 'js/api.mjs', 'js/theme.mjs', 'server/', 'server/*.mjs', 'server/schema.sql', 'scripts/', 'scripts/create-user.mjs', 'scripts/docker-healthcheck.mjs', 'scripts/docker-native-probe.mjs']);
+  assert.deepEqual(allowed, ['Dockerfile', 'package.json', 'package-lock.json', '.npmrc', 'index.html', 'login.html', 'css/', 'css/styles.css', 'js/', 'js/app.js', 'js/core.mjs', 'js/report-age.mjs', 'js/login.js', 'js/api.mjs', 'js/theme.mjs', 'server/', 'server/*.mjs', 'server/schema.sql', 'scripts/', 'scripts/create-user.mjs', 'scripts/docker-healthcheck.mjs', 'scripts/docker-native-probe.mjs']);
 });
 test('single local demo service, mandatory external secret, init, named volume and safe health cadence', () => {
   const compose = text('compose.yaml');
